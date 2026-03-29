@@ -1,0 +1,45 @@
+# ── Git ──
+.git
+.gitignore
+
+# ── Python ──
+__pycache__
+*.pyc
+*.pyo
+*.egg-info
+.eggs
+dist
+build
+*.egg
+
+# ── Virtual Environment ──
+venv
+.venv
+env
+
+# ── IDE ──
+.vscode
+.idea
+*.swp
+*.swo
+
+# ── Database (will be created fresh) ──
+instance/
+*.db
+
+# ── Docker ──
+Dockerfile
+docker-compose.yml
+.dockerignore
+
+# ── Docs ──
+README.md
+LICENSE
+
+# ── Tests ──
+tests.py
+.pytest_cache
+
+# ── Environment ──
+.env
+.env.local

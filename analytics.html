@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📊 لوحة التحليلات - Portfolio</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background: #0f0f1a;
+            color: #e0e0e0;
+            min-height: 100vh;
+        }
+
+        /* ── Login Screen ── */
+        .login-screen {
+            display: flex; align-items: center; justify-content: center;
+            min-height: 100vh; padding: 20px;
+        }
+        .login-box {
+            background: rgba(255,255,255,0.05); backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.1); border-radius: 20px;
+            padding: 40px; width: 100%; max-width: 420px; text-align: center;
+        }
+        .login-box h1 { font-size: 28px; margin-bottom: 8px; background: linear-gradient(135deg, #667eea, #764ba2); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+        .login-box p { color: #888; margin-bottom: 24px; }
+        .login-box input {
+            width: 100%; padding: 14px 18px; margin-bottom: 16px; border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px; background: rgba(255,255,255,0.05); color: white; font-family: inherit; font-size: 15px;
+        }
+        .login-box input:focus { outline: none; border-color: #667eea; }
+        .login-box button {
+            width: 100%; padding: 14px; border: none; border-radius: 12px; cursor: pointer;
+            background: linear-gradient(135deg, #667eea, #764ba2); color: white; font-size: 16px; font-weight: 700; font-family: inherit;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .login-box button:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(102,126,234,0.4); }
+        .login-error { color: #f5576c; margin-top: 12px; display: none; }
+
+        /* ── Dashboard Layout ── */
+        .dashboard { display: none; }
+        .sidebar {
+            position: fixed; right: 0; top: 0; width: 260px; height: 100vh;
+            background: rgba(15,15,26,0.95); backdrop-filter: blur(20px);
+            border-left: 1px solid rgba(255,255,255,0.06); padding: 20px 0; z-index: 100;
+            overflow-y: auto;
+        }
+        .sidebar-logo { text-align: center; padding: 20px; border-bottom: 1px solid rgba(255,255,255,0.06); margin-bottom: 20px; }
+        .sidebar-logo h2 { font-size: 22px; background: linear-gradient(135deg, #667eea, #764ba2); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+        .sidebar-logo p { color: #666; font-size: 12px; }
+        .sidebar-nav a {
+            display: flex; align-items: center; gap: 12px; padding: 12px 24px;
+            color: #888; text-decoration: none; transition: all 0.3s; font-size: 14px;
+        }
+        .sidebar-nav a:hover, .sidebar-nav a.active { color: white; background: rgba(102,126,234,0.1); border-right: 3px solid #667eea; }
+        .sidebar-nav a i { width: 20px; text-align: center; }
+        .sidebar-bottom { position: absolute; bottom: 20px; width: 100%; padding: 0 24px; }
+        .sidebar-bottom a { display: flex; align-items: center; gap: 8px; color: #f5576c; text-decoration: none; font-size: 14px; }
+        .sidebar-bottom a:hover { color: #ff7b93; }
+
+        .main-content { margin-right: 260px; padding: 24px; }
+
+        /* ── Header ── */
+        .dash-header {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 24px; flex-wrap: wrap; gap: 16px;
+        }
+        .dash-header h1 { font-size: 26px; }
+        .dash-header h1 span { color: #888; font-weight: 400; font-size: 16px; }
+        .time-filter { display: flex; gap: 8px; }
+        .time-filter button {
+            padding: 8px 16px; border: 1px solid rgba(255,255,255,0.1); border-radius: 8px;
+            background: transparent; color: #888; cursor: pointer; font-family: inherit; font-size: 13px;
+            transition: all 0.3s;
+        }
+        .time-filter button.active, .time-filter button:hover {
+            background: linear-gradient(135deg, #667eea, #764ba2); color: white; border-color: transparent;
+        }
+
+        /* ── Stats Cards ── */
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 24px; }
+        .stat-card {
+            background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 16px; padding: 20px; position: relative; overflow: hidden;
+            transition: transform 0.3s, border-color 0.3s;
+        }
+        .stat-card:hover { transform: translateY(-4px); border-color: rgba(102,126,234,0.3); }
+        .stat-card .icon {
+            width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center;
+            font-size: 20px; margin-bottom: 12px;
+        }
+        .stat-card h3 { font-size: 28px; font-weight: 800; margin-bottom: 4px; }
+        .stat-card p { color: #888; font-size: 13px; }
+        .stat-card .growth {
+            position: absolute; top: 20px; left: 20px; font-size: 12px; font-weight: 700;
+            padding: 4px 10px; border-radius: 20px;
+        }
+        .growth.up { color: #43e97b; background: rgba(67,233,123,0.1); }
+        .growth.down { color: #f5576c; background: rgba(245,87,108,0.1); }
+
+        .icon-purple { background: rgba(102,126,234,0.15); color: #667eea; }
+        .icon-green { background: rgba(67,233,123,0.15); color: #43e97b; }
+        .icon-pink { background: rgba(240,147,251,0.15); color: #f093fb; }
+        .icon-blue { background: rgba(79,172,254,0.15); color: #4facfe; }
+        .icon-orange { background: rgba(250,112,154,0.15); color: #fa709a; }
+        .icon-yellow { background: rgba(254,225,64,0.15); color: #fee140; }
+
+        /* ── Charts Grid ── */
+        .charts-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; margin-bottom: 24px; }
+        .chart-card {
+            background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 16px; padding: 20px;
+        }
+        .chart-card h3 { font-size: 16px; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+        .chart-card h3 i { color: #667eea; }
+        .chart-canvas { position: relative; width: 100%; }
+
+        .charts-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+
+        /* ── Tables ── */
+        .table-card {
+            background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 16px; padding: 20px; margin-bottom: 24px;
+        }
+        .table-card h3 { font-size: 16px; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+        .table-card h3 i { color: #667eea; }
+        table { width: 100%; border-collapse: collapse; }
+        th { text-align: right; padding: 12px 16px; color: #888; font-size: 12px; text-transform: uppercase; border-bottom: 1px solid rgba(255,255,255,0.06); }
+        td { padding: 12px 16px; border-bottom: 1px solid rgba(255,255,255,0.03); font-size: 14px; }
+        tr:hover td { background: rgba(255,255,255,0.02); }
+        .rank { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 8px; font-size: 12px; font-weight: 700; }
+        .rank-1 { background: rgba(255,215,0,0.15); color: #ffd700; }
+        .rank-2 { background: rgba(192,192,192,0.15); color: #c0c0c0; }
+        .rank-3 { background: rgba(205,127,50,0.15); color: #cd7f32; }
+        .rank-other { background: rgba(255,255,255,0.05); color: #888; }
+        .bar-bg { height: 6px; background: rgba(255,255,255,0.05); border-radius: 3px; overflow: hidden; }
+        .bar-fill { height: 100%; border-radius: 3px; transition: width 1s ease; }
+
+        /* ── Loading ── */
+        .loading-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(15,15,26,0.9); display: flex; flex-direction: column;
+            align-items: center; justify-content: center; z-index: 9999;
+        }
+        .spinner { width: 50px; height: 50px; border: 3px solid rgba(255,255,255,0.1); border-top-color: #667eea; border-radius: 50%; animation: spin 1s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .loading-text { margin-top: 16px; color: #888; }
+
+        /* ── Responsive ── */
+        @media (max-width: 1024px) {
+            .charts-grid, .charts-grid-2 { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 768px) {
+            .sidebar { display: none; }
+            .main-content { margin-right: 0; }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 480px) {
+            .stats-grid { grid-template-columns: 1fr; }
+        }
+
+        /* ── Refresh Btn ── */
+        .refresh-btn {
+            padding: 8px 16px; border: 1px solid rgba(255,255,255,0.1); border-radius: 8px;
+            background: transparent; color: #888; cursor: pointer; font-family: inherit;
+            transition: all 0.3s; display: flex; align-items: center; gap: 6px;
+        }
+        .refresh-btn:hover { border-color: #667eea; color: #667eea; }
+        .refresh-btn.spinning i { animation: spin 1s linear infinite; }
+
+        /* ── Email Section ── */
+        .email-section { margin-bottom: 24px; }
+        .email-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        .email-card {
+            background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 16px; padding: 24px;
+        }
+        .email-card h3 { font-size: 16px; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+        .email-card h3 i { color: #667eea; }
+        .email-card input, .email-card textarea {
+            width: 100%; padding: 12px 16px; margin-bottom: 12px;
+            border: 1px solid rgba(255,255,255,0.1); border-radius: 10px;
+            background: rgba(255,255,255,0.05); color: white; font-family: inherit; font-size: 14px;
+        }
+        .email-card textarea { height: 100px; resize: vertical; }
+        .email-card input:focus, .email-card textarea:focus { outline: none; border-color: #667eea; }
+        .email-btn {
+            padding: 10px 24px; border: none; border-radius: 10px; cursor: pointer;
+            background: linear-gradient(135deg, #667eea, #764ba2); color: white; font-family: inherit; font-size: 14px; font-weight: 700;
+            transition: transform 0.3s;
+        }
+        .email-btn:hover { transform: translateY(-2px); }
+        .email-status { margin-top: 10px; font-size: 13px; min-height: 20px; }
+        .email-status.success { color: #43e97b; }
+        .email-status.error { color: #f5576c; }
+
+        @media (max-width: 768px) { .email-grid { grid-template-columns: 1fr; } }
+
+        /* Section Tabs */
+        .section-tabs { display: flex; gap: 8px; margin-bottom: 24px; flex-wrap: wrap; }
+        .section-tabs button {
+            padding: 10px 20px; border: 1px solid rgba(255,255,255,0.1); border-radius: 10px;
+            background: transparent; color: #888; cursor: pointer; font-family: inherit; font-size: 14px;
+            transition: all 0.3s; display: flex; align-items: center; gap: 6px;
+        }
+        .section-tabs button.active, .section-tabs button:hover {
+            background: linear-gradient(135deg, #667eea, #764ba2); color: white; border-color: transparent;
+        }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+    </style>
+</head>
+<body>
+
+<!-- Loading -->
+<div class="loading-overlay" id="loadingOverlay">
+    <div class="spinner"></div>
+    <p class="loading-text">جاري تحميل التحليلات...</p>
+</div>
+
+<!-- Login Screen -->
+<div class="login-screen" id="loginScreen">
+    <div class="login-box">
+        <h1>📊 لوحة التحليلات</h1>
+        <p>سجّل دخولك للوصول إلى التحليلات</p>
+        <input type="text" id="loginUser" placeholder="اسم المستخدم" autocomplete="username">
+        <input type="password" id="loginPass" placeholder="كلمة المرور" autocomplete="current-password">
+        <button onclick="login()">تسجيل الدخول</button>
+        <p class="login-error" id="loginError"></p>
+    </div>
+</div>
+
+<!-- Dashboard -->
+<div class="dashboard" id="dashboard">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <h2>📊 Analytics</h2>
+            <p>لوحة التحليلات</p>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="#" class="active" onclick="switchTab('overview')"><i class="fas fa-chart-pie"></i> نظرة عامة</a>
+            <a href="#" onclick="switchTab('visitors')"><i class="fas fa-users"></i> الزوار</a>
+            <a href="#" onclick="switchTab('blog')"><i class="fas fa-blog"></i> المدونة</a>
+            <a href="#" onclick="switchTab('emails')"><i class="fas fa-envelope"></i> الإيميلات</a>
+            <a href="/admin"><i class="fas fa-cog"></i> لوحة التحكم</a>
+            <a href="/"><i class="fas fa-home"></i> الموقع الرئيسي</a>
+        </nav>
+        <div class="sidebar-bottom">
+            <a href="#" onclick="logout()"><i class="fas fa-sign-out-alt"></i> تسجيل خروج</a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Header -->
+        <div class="dash-header">
+            <h1>لوحة التحليلات <span id="lastUpdate"></span></h1>
+            <div style="display:flex;gap:10px;align-items:center;">
+                <button class="refresh-btn" onclick="refreshData()" id="refreshBtn">
+                    <i class="fas fa-sync-alt"></i> تحديث
+                </button>
+            </div>
+        </div>
+
+        <!-- Section Tabs -->
+        <div class="section-tabs">
+            <button class="active" onclick="switchTab('overview')"><i class="fas fa-chart-pie"></i> نظرة عامة</button>
+            <button onclick="switchTab('visitors')"><i class="fas fa-users"></i> الزوار</button>
+            <button onclick="switchTab('blog')"><i class="fas fa-blog"></i> المدونة</button>
+            <button onclick="switchTab('emails')"><i class="fas fa-envelope"></i> الإيميلات</button>
+        </div>
+
+        <!-- ═══════════════════════════════════ -->
+        <!-- TAB: Overview -->
+        <!-- ═══════════════════════════════════ -->
+        <div class="tab-content active" id="tab-overview">
+            <!-- Stats Cards -->
+            <div class="stats-grid" id="statsGrid">
+                <div class="stat-card">
+                    <div class="icon icon-purple"><i class="fas fa-users"></i></div>
+                    <h3 id="totalVisitors">0</h3>
+                    <p>إجمالي الزوار</p>
+                    <span class="growth up" id="visitorGrowth">+0%</span>
+                </div>
+                <div class="stat-card">
+                    <div class="icon icon-green"><i class="fas fa-envelope"></i></div>
+                    <h3 id="totalContacts">0</h3>
+                    <p>إجمالي الرسائل</p>
+                    <span class="growth up" id="contactGrowth">+0%</span>
+                </div>
+                <div class="stat-card">
+                    <div class="icon icon-pink"><i class="fas fa-blog"></i></div>
+                    <h3 id="totalPosts">0</h3>
+                    <p>المقالات المنشورة</p>
+                </div>
+                <div class="stat-card">
+                    <div class="icon icon-blue"><i class="fas fa-bell"></i></div>
+                    <h3 id="totalSubscribers">0</h3>
+                    <p>المشتركون</p>
+                </div>
+                <div class="stat-card">
+                    <div class="icon icon-orange"><i class="fas fa-eye"></i></div>
+                    <h3 id="totalViews">0</h3>
+                    <p>مشاهدات المدونة</p>
+                </div>
+                <div class="stat-card">
+                    <div class="icon icon-yellow"><i class="fas fa-heart"></i></div>
+                    <h3 id="totalLikes">0</h3>
+                    <p>إعجابات المدونة</p>
+                </div>
+            </div>
+
+            <!-- Charts Row 1 -->
+            <div class="charts-grid">
+                <div class="chart-card">
+                    <h3><i class="fas fa-chart-area"></i> حركة الزوار (آخر 30 يوم)</h3>
+                    <div class="chart-canvas"><canvas id="visitorsChart"></canvas></div>
+                </div>
+                <div class="chart-card">
+                    <h3><i class="fas fa-chart-doughnut"></i> المقالات حسب التصنيف</h3>
+                    <div class="chart-canvas"><canvas id="categoriesChart"></canvas></div>
+                </div>
+            </div>
+
+            <!-- Charts Row 2 -->
+            <div class="charts-grid-2">
+                <div class="chart-card">
+                    <h3><i class="fas fa-chart-bar"></i> الرسائل (آخر 30 يوم)</h3>
+                    <div class="chart-canvas"><canvas id="contactsChart"></canvas></div>
+                </div>
+                <div class="chart-card">
+                    <h3><i class="fas fa-chart-line"></i> المشتركون (آخر 30 يوم)</h3>
+                    <div class="chart-canvas"><canvas id="subscribersChart"></canvas></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══════════════════════════════════ -->
+        <!-- TAB: Visitors -->
+        <!-- ═══════════════════════════════════ -->
+        <div class="tab-content" id="tab-visitors">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="icon icon-purple"><i class="fas fa-users"></i></div>
+                    <h3 id="vTodayVisitors">0</h3>
+                    <p>زوار اليوم</p>
+                </div>
+                <div class="stat-card">
+                    <div class="icon icon-green"><i class="fas fa-calendar-week"></i></div>
+                    <h3 id="vWeekVisitors">0</h3>
+                    <p>هذا الأسبوع</p>
+                </div>
+                <div class="stat-card">
+                    <div class="icon icon-blue"><i class="fas fa-calendar-alt"></i></div>
+                    <h3 id="vMonthVisitors">0</h3>
+                    <p>هذا الشهر</p>
+                </div>
+                <div class="stat-card">
+                    <div class="icon icon-pink"><i class="fas fa-globe"></i></div>
+                    <h3 id="vTotalVisitors">0</h3>
+                    <p>الإجمالي</p>
+                </div>
+            </div>
+
+            <div class="charts-grid">
+                <div class="chart-card">
+                    <h3><i class="fas fa-chart-area"></i> الزوار يومياً</h3>
+                    <div class="chart-canvas"><canvas id="visitorsDetailChart"></canvas></div>
+                </div>
+                <div class="chart-card">
+                    <h3><i class="fas fa-chart-bar"></i> الزوار شهرياً</h3>
+                    <div class="chart-canvas"><canvas id="monthlyVisitorsChart"></canvas></div>
+                </div>
+            </div>
+
+            <!-- Top Pages Table -->
+            <div class="table-card">
+                <h3><i class="fas fa-file-alt"></i> أكثر الصفحات زيارة</h3>
+                <table>
+                    <thead><tr><th>#</th><th>الصفحة</th><th>الزيارات</th><th>النسبة</th></tr></thead>
+                    <tbody id="topPagesTable"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ═══════════════════════════════════ -->
+        <!-- TAB: Blog -->
+        <!-- ═══════════════════════════════════ -->
+        <div class="tab-content" id="tab-blog">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="icon icon-purple"><i class="fas fa-file-alt"></i></div>
+                    <h3 id="bPosts">0</h3>
+                    <p>المقالات</p>
+                </div>
+                <div class="stat-card">
+                    <div class="icon icon-green"><i class="fas fa-eye"></i></div>
+                    <h3 id="bViews">0</h3>
+                    <p>المشاهدات</p>
+                </div>
+                <div class="stat-card">
+                    <div class="icon icon-pink"><i class="fas fa-heart"></i></div>
+                    <h3 id="bLikes">0</h3>
+                    <p>الإعجابات</p>
+                </div>
+                <div class="stat-card">
+                    <div class="icon icon-blue"><i class="fas fa-comments"></i></div>
+                    <h3 id="bComments">0</h3>
+                    <p>التعليقات</p>
+                </div>
+            </div>
+
+            <div class="charts-grid">
+                <div class="chart-card">
+                    <h3><i class="fas fa-chart-bar"></i> أكثر المقالات مشاهدة</h3>
+                    <div class="chart-canvas"><canvas id="topPostsChart"></canvas></div>
+                </div>
+                <div class="chart-card">
+                    <h3><i class="fas fa-chart-pie"></i> التصنيفات</h3>
+                    <div class="chart-canvas"><canvas id="blogCategoriesChart"></canvas></div>
+                </div>
+            </div>
+
+            <!-- Top Posts Table -->
+            <div class="table-card">
+                <h3><i class="fas fa-trophy"></i> أفضل المقالات</h3>
+                <table>
+                    <thead><tr><th>#</th><th>المقالة</th><th>المشاهدات</th><th>الإعجابات</th></tr></thead>
+                    <tbody id="topPostsTable"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ═══════════════════════════════════ -->
+        <!-- TAB: Emails -->
+        <!-- ═══════════════════════════════════ -->
+        <div class="tab-content" id="tab-emails">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="icon icon-green"><i class="fas fa-envelope"></i></div>
+                    <h3 id="eContacts">0</h3>
+                    <p>الرسائل الواردة</p>
+                </div>
+                <div class="stat-card">
+                    <div class="icon icon-orange"><i class="fas fa-envelope-open"></i></div>
+                    <h3 id="eUnread">0</h3>
+                    <p>غير مقروءة</p>
+                </div>
+                <div class="stat-card">
+                    <div class="icon icon-blue"><i class="fas fa-bell"></i></div>
+                    <h3 id="eSubs">0</h3>
+                    <p>مشتركون</p>
+                </div>
+            </div>
+
+            <div class="email-section">
+                <div class="email-grid">
+                    <!-- Test Email -->
+                    <div class="email-card">
+                        <h3><i class="fas fa-flask"></i> إرسال إيميل تجريبي</h3>
+                        <input type="email" id="testEmailTo" placeholder="البريد الإلكتروني (اتركه فارغ لإرسال لنفسك)">
+                        <button class="email-btn" onclick="sendTestEmail()"><i class="fas fa-paper-plane"></i> إرسال تجريبي</button>
+                        <div class="email-status" id="testEmailStatus"></div>
+                    </div>
+
+                    <!-- Custom Email -->
+                    <div class="email-card">
+                        <h3><i class="fas fa-pen-fancy"></i> إرسال إيميل مخصص</h3>
+                        <input type="email" id="customEmailTo" placeholder="البريد الإلكتروني">
+                        <input type="text" id="customEmailSubject" placeholder="الموضوع">
+                        <textarea id="customEmailBody" placeholder="المحتوى (يدعم HTML)"></textarea>
+                        <button class="email-btn" onclick="sendCustomEmail()"><i class="fas fa-paper-plane"></i> إرسال</button>
+                        <div class="email-status" id="customEmailStatus"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Broadcast -->
+            <div class="email-card" style="margin-bottom:24px;">
+                <h3><i class="fas fa-bullhorn"></i> إرسال لجميع المشتركين (<span id="broadcastCount">0</span> مشترك)</h3>
+                <input type="text" id="broadcastSubject" placeholder="الموضوع">
+                <textarea id="broadcastBody" placeholder="المحتوى (يدعم HTML)" style="height:120px;"></textarea>
+                <button class="email-btn" onclick="broadcastEmail()" style="background:linear-gradient(135deg,#f093fb,#f5576c);">
+                    <i class="fas fa-broadcast-tower"></i> إرسال للجميع
+                </button>
+                <div class="email-status" id="broadcastStatus"></div>
+            </div>
+        </div>
+
+    </main>
+</div>
+
+<script>
+// ══════════════════════════════════════
+// 🔧 Variables & Config
+// ══════════════════════════════════════
+const API = '';
+let analyticsData = null;
+let charts = {};
+
+// ══════════════════════════════════════
+// 🔐 Authentication
+// ══════════════════════════════════════
+async function checkAuth() {
+    try {
+        const res = await fetch(`${API}/api/admin/check`, { credentials: 'include' });
+        if (res.ok) {
+            showDashboard();
+            loadAnalytics();
+        } else {
+            showLogin();
+        }
+    } catch {
+        showLogin();
+    }
+}
+
+async function login() {
+    const user = document.getElementById('loginUser').value.trim();
+    const pass = document.getElementById('loginPass').value;
+    const errEl = document.getElementById('loginError');
+
+    if (!user || !pass) { errEl.textContent = 'أدخل البيانات'; errEl.style.display = 'block'; return; }
+
+    try {
+        const res = await fetch(`${API}/api/admin/login`, {
+            method: 'POST', credentials: 'include',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username: user, password: pass })
+        });
+        const data = await res.json();
+        if (res.ok) { showDashboard(); loadAnalytics(); }
+        else { errEl.textContent = data.error || 'فشل تسجيل الدخول'; errEl.style.display = 'block'; }
+    } catch { errEl.textContent = 'خطأ في الاتصال'; errEl.style.display = 'block'; }
+}
+
+async function logout() {
+    await fetch(`${API}/api/admin/logout`, { method: 'POST', credentials: 'include' });
+    showLogin();
+}
+
+function showLogin() {
+    document.getElementById('loadingOverlay').style.display = 'none';
+    document.getElementById('loginScreen').style.display = 'flex';
+    document.getElementById('dashboard').style.display = 'none';
+}
+
+function showDashboard() {
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('dashboard').style.display = 'block';
+}
+
+// ══════════════════════════════════════
+// 📊 Load Analytics
+// ══════════════════════════════════════
+async function loadAnalytics() {
+    try {
+        const res = await fetch(`${API}/api/analytics/overview`, { credentials: 'include' });
+        if (!res.ok) throw new Error('Unauthorized');
+        analyticsData = await res.json();
+        renderAll();
+        document.getElementById('lastUpdate').textContent = `(آخر تحديث: ${new Date().toLocaleTimeString('ar-EG')})`;
+    } catch (e) {
+        console.error(e);
+    } finally {
+        document.getElementById('loadingOverlay').style.display = 'none';
+    }
+}
+
+async function refreshData() {
+    const btn = document.getElementById('refreshBtn');
+    btn.classList.add('spinning');
+    await loadAnalytics();
+    setTimeout(() => btn.classList.remove('spinning'), 500);
+}
+
+// ══════════════════════════════════════
+// 🎨 Render All
+// ══════════════════════════════════════
+function renderAll() {
+    if (!analyticsData) return;
+    const d = analyticsData;
+
+    // Stats Cards
+    animateCounter('totalVisitors', d.visitors.total);
+    animateCounter('totalContacts', d.contacts.total);
+    animateCounter('totalPosts', d.blog.posts);
+    animateCounter('totalSubscribers', d.subscribers.total);
+    animateCounter('totalViews', d.blog.views);
+    animateCounter('totalLikes', d.blog.likes);
+
+    // Growth
+    const vg = d.visitors.growth || 0;
+    const vgEl = document.getElementById('visitorGrowth');
+    vgEl.textContent = `${vg >= 0 ? '+' : ''}${vg}%`;
+    vgEl.className = `growth ${vg >= 0 ? 'up' : 'down'}`;
+
+    const cg = d.contacts.growth || 0;
+    const cgEl = document.getElementById('contactGrowth');
+    cgEl.textContent = `${cg >= 0 ? '+' : ''}${cg}%`;
+    cgEl.className = `growth ${cg >= 0 ? 'up' : 'down'}`;
+
+    // Visitors Tab
+    animateCounter('vTodayVisitors', d.visitors.today);
+    animateCounter('vWeekVisitors', d.visitors.week);
+    animateCounter('vMonthVisitors', d.visitors.month);
+    animateCounter('vTotalVisitors', d.visitors.total);
+
+    // Blog Tab
+    animateCounter('bPosts', d.blog.posts);
+    animateCounter('bViews', d.blog.views);
+    animateCounter('bLikes', d.blog.likes);
+    animateCounter('bComments', d.blog.comments);
+
+    // Email Tab
+    animateCounter('eContacts', d.contacts.total);
+    animateCounter('eUnread', d.contacts.unread);
+    animateCounter('eSubs', d.subscribers.total);
+    document.getElementById('broadcastCount').textContent = d.subscribers.total;
+
+    // Charts
+    renderVisitorsChart(d.visitors.daily);
+    renderCategoriesChart(d.blog.by_category);
+    renderContactsChart(d.contacts.daily);
+    renderSubscribersChart(d.subscribers.daily);
+    renderVisitorsDetailChart(d.visitors.daily);
+    renderMonthlyVisitorsChart(d.visitors.monthly);
+    renderTopPostsChart(d.blog.top_posts);
+    renderBlogCategoriesChart(d.blog.by_category);
+
+    // Tables
+    renderTopPagesTable(d.visitors.top_pages);
+    renderTopPostsTable(d.blog.top_posts);
+}
+
+// ══════════════════════════════════════
+// 📈 Charts
+// ══════════════════════════════════════
+const chartColors = {
+    purple: 'rgba(102,126,234,1)', purpleBg: 'rgba(102,126,234,0.15)',
+    green: 'rgba(67,233,123,1)', greenBg: 'rgba(67,233,123,0.15)',
+    pink: 'rgba(240,147,251,1)', pinkBg: 'rgba(240,147,251,0.15)',
+    blue: 'rgba(79,172,254,1)', blueBg: 'rgba(79,172,254,0.15)',
+    orange: 'rgba(250,112,154,1)', orangeBg: 'rgba(250,112,154,0.15)',
+    yellow: 'rgba(254,225,64,1)', yellowBg: 'rgba(254,225,64,0.15)',
+};
+const pieColors = ['#667eea','#f093fb','#43e97b','#4facfe','#fa709a','#fee140','#a18cd1','#fbc2eb'];
+
+const defaultScales = {
+    x: { grid: { color: 'rgba(255,255,255,0.03)' }, ticks: { color: '#888', font: { size: 11 } } },
+    y: { grid: { color: 'rgba(255,255,255,0.03)' }, ticks: { color: '#888', font: { size: 11 } }, beginAtZero: true }
+};
+
+function createOrUpdate(id, type, data, options = {}) {
+    if (charts[id]) { charts[id].data = data; charts[id].update(); return; }
+    const ctx = document.getElementById(id);
+    if (!ctx) return;
+    charts[id] = new Chart(ctx, {
+        type, data,
+        options: {
+            responsive: true, maintainAspectRatio: true,
+            plugins: { legend: { display: type === 'doughnut' || type === 'pie', labels: { color: '#ccc', font: { family: 'Tajawal' } } } },
+            scales: (type === 'doughnut' || type === 'pie') ? {} : defaultScales,
+            ...options
+        }
+    });
+}
+
+function renderVisitorsChart(daily) {
+    createOrUpdate('visitorsChart', 'line', {
+        labels: daily.map(d => d.day),
+        datasets: [{
+            label: 'الزوار', data: daily.map(d => d.count),
+            borderColor: chartColors.purple, backgroundColor: chartColors.purpleBg,
+            fill: true, tension: 0.4, pointRadius: 3, borderWidth: 2
+        }]
+    });
+}
+
+function renderCategoriesChart(cats) {
+    if (!cats.length) return;
+    createOrUpdate('categoriesChart', 'doughnut', {
+        labels: cats.map(c => c.category),
+        datasets: [{ data: cats.map(c => c.count), backgroundColor: pieColors.slice(0, cats.length), borderWidth: 0 }]
+    });
+}
+
+function renderContactsChart(daily) {
+    createOrUpdate('contactsChart', 'bar', {
+        labels: daily.map(d => d.day),
+        datasets: [{
+            label: 'الرسائل', data: daily.map(d => d.count),
+            backgroundColor: chartColors.greenBg, borderColor: chartColors.green, borderWidth: 1, borderRadius: 4
+        }]
+    });
+}
+
+function renderSubscribersChart(daily) {
+    createOrUpdate('subscribersChart', 'line', {
+        labels: daily.map(d => d.day),
+        datasets: [{
+            label: 'المشتركون', data: daily.map(d => d.count),
+            borderColor: chartColors.pink, backgroundColor: chartColors.pinkBg,
+            fill: true, tension: 0.4, pointRadius: 3, borderWidth: 2
+        }]
+    });
+}
+
+function renderVisitorsDetailChart(daily) {
+    createOrUpdate('visitorsDetailChart', 'line', {
+        labels: daily.map(d => d.day),
+        datasets: [{
+            label: 'الزوار', data: daily.map(d => d.count),
+            borderColor: chartColors.blue, backgroundColor: chartColors.blueBg,
+            fill: true, tension: 0.4, pointRadius: 4, borderWidth: 2
+        }]
+    });
+}
+
+function renderMonthlyVisitorsChart(monthly) {
+    createOrUpdate('monthlyVisitorsChart', 'bar', {
+        labels: monthly.map(m => m.month),
+        datasets: [{
+            label: 'الزوار', data: monthly.map(m => m.count),
+            backgroundColor: pieColors.slice(0, monthly.length).map(c => c + '33'),
+            borderColor: pieColors.slice(0, monthly.length), borderWidth: 1, borderRadius: 6
+        }]
+    });
+}
+
+function renderTopPostsChart(posts) {
+    if (!posts.length) return;
+    createOrUpdate('topPostsChart', 'bar', {
+        labels: posts.map(p => p.title.substring(0, 25) + '...'),
+        datasets: [
+            { label: 'مشاهدات', data: posts.map(p => p.views), backgroundColor: chartColors.purpleBg, borderColor: chartColors.purple, borderWidth: 1, borderRadius: 4 },
+            { label: 'إعجابات', data: posts.map(p => p.likes), backgroundColor: chartColors.pinkBg, borderColor: chartColors.pink, borderWidth: 1, borderRadius: 4 }
+        ]
+    }, { indexAxis: 'y' });
+}
+
+function renderBlogCategoriesChart(cats) {
+    if (!cats.length) return;
+    createOrUpdate('blogCategoriesChart', 'pie', {
+        labels: cats.map(c => c.category),
+        datasets: [{ data: cats.map(c => c.count), backgroundColor: pieColors.slice(0, cats.length), borderWidth: 0 }]
+    });
+}
+
+// ══════════════════════════════════════
+// 📋 Tables
+// ══════════════════════════════════════
+function renderTopPagesTable(pages) {
+    const tbody = document.getElementById('topPagesTable');
+    if (!tbody || !pages.length) return;
+    const maxVisits = pages[0]?.visits || 1;
+    tbody.innerHTML = pages.map((p, i) => `
+        <tr>
+            <td><span class="rank ${i < 3 ? 'rank-' + (i+1) : 'rank-other'}">${i+1}</span></td>
+            <td>${p.page}</td>
+            <td>${p.visits.toLocaleString()}</td>
+            <td style="width:30%">
+                <div class="bar-bg"><div class="bar-fill" style="width:${(p.visits/maxVisits)*100}%;background:${pieColors[i%pieColors.length]};"></div></div>
+            </td>
+        </tr>
+    `).join('');
+}
+
+function renderTopPostsTable(posts) {
+    const tbody = document.getElementById('topPostsTable');
+    if (!tbody || !posts.length) return;
+    tbody.innerHTML = posts.map((p, i) => `
+        <tr>
+            <td><span class="rank ${i < 3 ? 'rank-' + (i+1) : 'rank-other'}">${i+1}</span></td>
+            <td><a href="/blog#${p.slug}" style="color:#667eea;text-decoration:none;">${p.title}</a></td>
+            <td>${p.views.toLocaleString()}</td>
+            <td>${p.likes.toLocaleString()} ❤️</td>
+        </tr>
+    `).join('');
+}
+
+// ══════════════════════════════════════
+// 📧 Email Functions
+// ══════════════════════════════════════
+async function sendTestEmail() {
+    const statusEl = document.getElementById('testEmailStatus');
+    const email = document.getElementById('testEmailTo').value.trim();
+    statusEl.textContent = 'جاري الإرسال...'; statusEl.className = 'email-status';
+
+    try {
+        const res = await fetch(`${API}/api/email/test`, {
+            method: 'POST', credentials: 'include',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email: email || undefined })
+        });
+        const data = await res.json();
+        statusEl.textContent = res.ok ? data.message : (data.error || 'فشل الإرسال');
+        statusEl.className = `email-status ${res.ok ? 'success' : 'error'}`;
+    } catch { statusEl.textContent = 'خطأ في الاتصال'; statusEl.className = 'email-status error'; }
+}
+
+async function sendCustomEmail() {
+    const statusEl = document.getElementById('customEmailStatus');
+    const to = document.getElementById('customEmailTo').value.trim();
+    const subject = document.getElementById('customEmailSubject').value.trim();
+    const body = document.getElementById('customEmailBody').value.trim();
+
+    if (!to || !subject || !body) { statusEl.textContent = 'أكمل جميع الحقول'; statusEl.className = 'email-status error'; return; }
+    statusEl.textContent = 'جاري الإرسال...'; statusEl.className = 'email-status';
+
+    try {
+        const res = await fetch(`${API}/api/email/send`, {
+            method: 'POST', credentials: 'include',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ to, subject, body })
+        });
+        const data = await res.json();
+        statusEl.textContent = res.ok ? data.message : (data.error || 'فشل');
+        statusEl.className = `email-status ${res.ok ? 'success' : 'error'}`;
+        if (res.ok) { document.getElementById('customEmailTo').value = ''; document.getElementById('customEmailSubject').value = ''; document.getElementById('customEmailBody').value = ''; }
+    } catch { statusEl.textContent = 'خطأ في الاتصال'; statusEl.className = 'email-status error'; }
+}
+
+async function broadcastEmail() {
+    const statusEl = document.getElementById('broadcastStatus');
+    const subject = document.getElementById('broadcastSubject').value.trim();
+    const body = document.getElementById('broadcastBody').value.trim();
+
+    if (!subject || !body) { statusEl.textContent = 'أكمل الموضوع والمحتوى'; statusEl.className = 'email-status error'; return; }
+    if (!confirm('هل أنت متأكد من إرسال إيميل لجميع المشتركين؟')) return;
+    statusEl.textContent = 'جاري الإرسال...'; statusEl.className = 'email-status';
+
+    try {
+        const res = await fetch(`${API}/api/email/broadcast`, {
+            method: 'POST', credentials: 'include',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ subject, body })
+        });
+        const data = await res.json();
+        statusEl.textContent = res.ok ? data.message : (data.error || 'فشل');
+        statusEl.className = `email-status ${res.ok ? 'success' : 'error'}`;
+    } catch { statusEl.textContent = 'خطأ في الاتصال'; statusEl.className = 'email-status error'; }
+}
+
+// ══════════════════════════════════════
+// 🔀 Tab Switching
+// ══════════════════════════════════════
+function switchTab(tab) {
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.section-tabs button').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.sidebar-nav a').forEach(a => a.classList.remove('active'));
+
+    const tabEl = document.getElementById(`tab-${tab}`);
+    if (tabEl) tabEl.classList.add('active');
+
+    document.querySelectorAll('.section-tabs button').forEach(b => {
+        if (b.textContent.includes(getTabName(tab))) b.classList.add('active');
+    });
+    document.querySelectorAll('.sidebar-nav a').forEach(a => {
+        if (a.textContent.includes(getTabName(tab))) a.classList.add('active');
+    });
+}
+
+function getTabName(tab) {
+    const names = { overview: 'نظرة عامة', visitors: 'الزوار', blog: 'المدونة', emails: 'الإيميلات' };
+    return names[tab] || tab;
+}
+
+// ══════════════════════════════════════
+// 🔢 Animate Counter
+// ══════════════════════════════════════
+function animateCounter(id, target) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const duration = 1500;
+    const start = parseInt(el.textContent.replace(/,/g, '')) || 0;
+    const diff = target - start;
+    if (diff === 0) { el.textContent = target.toLocaleString(); return; }
+    const startTime = performance.now();
+
+    function update(now) {
+        const elapsed = now - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        el.textContent = Math.round(start + diff * eased).toLocaleString();
+        if (progress < 1) requestAnimationFrame(update);
+    }
+    requestAnimationFrame(update);
+}
+
+// ══════════════════════════════════════
+// 🚀 Init
+// ══════════════════════════════════════
+document.getElementById('loginPass').addEventListener('keypress', e => { if (e.key === 'Enter') login(); });
+checkAuth();
+
+// Auto refresh every 60 seconds
+setInterval(loadAnalytics, 60000);
+</script>
+</body>
+</html>

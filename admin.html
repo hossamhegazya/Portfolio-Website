@@ -1,0 +1,1571 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة التحكم | أحمد محمد</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-dark: #0f0f23;
+            --bg-card: #1a1a3e;
+            --bg-input: #12122b;
+            --primary: #667eea;
+            --secondary: #764ba2;
+            --accent: #f093fb;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --white: #e6f1ff;
+            --gray: #8892b0;
+            --light-gray: #a8b2d1;
+            --border: rgba(102,126,234,0.15);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: var(--bg-dark);
+            color: var(--white);
+            min-height: 100vh;
+        }
+
+        /* ===== Login Page ===== */
+        .login-page {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background: radial-gradient(ellipse at top, #1a1a3e 0%, #0f0f23 70%);
+        }
+
+        .login-box {
+            background: var(--bg-card);
+            padding: 50px 40px;
+            border-radius: 24px;
+            border: 1px solid var(--border);
+            width: 100%;
+            max-width: 420px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+        }
+
+        .login-box .logo {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .login-box h2 {
+            margin-bottom: 8px;
+            font-size: 1.5rem;
+        }
+
+        .login-box p {
+            color: var(--gray);
+            margin-bottom: 30px;
+            font-size: 0.95rem;
+        }
+
+        .login-input {
+            width: 100%;
+            padding: 14px 18px;
+            background: var(--bg-input);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            color: var(--white);
+            font-family: 'Cairo', sans-serif;
+            font-size: 1rem;
+            margin-bottom: 16px;
+            transition: border-color 0.3s;
+            outline: none;
+        }
+
+        .login-input:focus {
+            border-color: var(--primary);
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border: none;
+            border-radius: 12px;
+            color: #fff;
+            font-family: 'Cairo', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102,126,234,0.4);
+        }
+
+        .login-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .login-error {
+            color: var(--danger);
+            font-size: 0.9rem;
+            margin-top: 12px;
+            display: none;
+        }
+
+        /* ===== Dashboard Layout ===== */
+        .dashboard { display: none; min-height: 100vh; }
+
+        .sidebar {
+            position: fixed;
+            right: 0;
+            top: 0;
+            width: 260px;
+            height: 100vh;
+            background: var(--bg-card);
+            border-left: 1px solid var(--border);
+            padding: 30px 0;
+            z-index: 100;
+            overflow-y: auto;
+            transition: transform 0.3s;
+        }
+
+        .sidebar-logo {
+            text-align: center;
+            padding: 0 20px 30px;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 20px;
+        }
+
+        .sidebar-logo h3 {
+            font-size: 1.2rem;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .sidebar-logo span {
+            color: var(--gray);
+            font-size: 0.8rem;
+        }
+
+        .sidebar-nav { list-style: none; padding: 0 12px; }
+
+        .sidebar-nav li { margin-bottom: 4px; }
+
+        .sidebar-nav a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 18px;
+            color: var(--gray);
+            text-decoration: none;
+            border-radius: 12px;
+            transition: all 0.3s;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .sidebar-nav a:hover, .sidebar-nav a.active {
+            background: rgba(102,126,234,0.1);
+            color: var(--primary);
+        }
+
+        .sidebar-nav a i { width: 22px; text-align: center; font-size: 1.1rem; }
+
+        .sidebar-nav .badge {
+            margin-right: auto;
+            background: var(--danger);
+            color: #fff;
+            padding: 2px 8px;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        .sidebar-bottom {
+            position: absolute;
+            bottom: 20px;
+            right: 0;
+            width: 100%;
+            padding: 0 12px;
+        }
+
+        .sidebar-bottom a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 18px;
+            color: var(--danger);
+            text-decoration: none;
+            border-radius: 12px;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        .sidebar-bottom a:hover {
+            background: rgba(239,68,68,0.1);
+        }
+
+        /* ===== Main Content ===== */
+        .main-content {
+            margin-right: 260px;
+            padding: 30px;
+            min-height: 100vh;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .topbar h1 {
+            font-size: 1.6rem;
+        }
+
+        .topbar .admin-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--gray);
+        }
+
+        .topbar .admin-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            color: #fff;
+        }
+
+        .mobile-menu-btn {
+            display: none;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--white);
+            padding: 10px 14px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 1.2rem;
+        }
+
+        /* ===== Stats Cards ===== */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            transition: all 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .stat-icon {
+            width: 55px;
+            height: 55px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            flex-shrink: 0;
+        }
+
+        .stat-icon.purple { background: rgba(102,126,234,0.15); color: var(--primary); }
+        .stat-icon.green { background: rgba(16,185,129,0.15); color: var(--success); }
+        .stat-icon.orange { background: rgba(245,158,11,0.15); color: var(--warning); }
+        .stat-icon.pink { background: rgba(240,147,251,0.15); color: var(--accent); }
+
+        .stat-info h3 {
+            font-size: 1.6rem;
+            line-height: 1;
+            margin-bottom: 4px;
+        }
+
+        .stat-info p {
+            color: var(--gray);
+            font-size: 0.85rem;
+        }
+
+        /* ===== Content Sections ===== */
+        .content-section { display: none; }
+        .content-section.active { display: block; }
+
+        .section-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .section-header h2 {
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .add-btn {
+            padding: 10px 20px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border: none;
+            border-radius: 10px;
+            color: #fff;
+            font-family: 'Cairo', sans-serif;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+        }
+
+        .add-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102,126,234,0.4);
+        }
+
+        /* ===== Table ===== */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            overflow: hidden;
+        }
+
+        .data-table th {
+            text-align: right;
+            padding: 14px 16px;
+            color: var(--gray);
+            font-weight: 600;
+            font-size: 0.85rem;
+            border-bottom: 1px solid var(--border);
+            white-space: nowrap;
+        }
+
+        .data-table td {
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.9rem;
+            vertical-align: middle;
+        }
+
+        .data-table tr:hover td {
+            background: rgba(102,126,234,0.03);
+        }
+
+        .data-table .status {
+            padding: 4px 12px;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .status-unread { background: rgba(239,68,68,0.15); color: var(--danger); }
+        .status-read { background: rgba(16,185,129,0.15); color: var(--success); }
+
+        .action-btns { display: flex; gap: 8px; }
+
+        .action-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--gray);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            transition: all 0.3s;
+        }
+
+        .action-btn:hover { background: rgba(102,126,234,0.1); color: var(--primary); }
+        .action-btn.danger:hover { background: rgba(239,68,68,0.1); color: var(--danger); }
+        .action-btn.success:hover { background: rgba(16,185,129,0.1); color: var(--success); }
+
+        .table-responsive {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        /* ===== Modal ===== */
+        .admin-modal {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(5px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .admin-modal.active { display: flex; }
+
+        .modal-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 30px;
+            width: 100%;
+            max-width: 550px;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: modalSlideIn 0.3s ease;
+        }
+
+        @keyframes modalSlideIn {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-box h3 {
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            color: var(--light-gray);
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px 16px;
+            background: var(--bg-input);
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            color: var(--white);
+            font-family: 'Cairo', sans-serif;
+            font-size: 0.95rem;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .form-input:focus { border-color: var(--primary); }
+
+        textarea.form-input { resize: vertical; min-height: 100px; }
+
+        select.form-input {
+            cursor: pointer;
+            appearance: none;
+            -webkit-appearance: none;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 24px;
+        }
+
+        .modal-btn {
+            flex: 1;
+            padding: 12px;
+            border-radius: 10px;
+            font-family: 'Cairo', sans-serif;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            border: none;
+            transition: all 0.3s;
+        }
+
+        .modal-btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: #fff;
+        }
+
+        .modal-btn-cancel {
+            background: var(--bg-input);
+            color: var(--gray);
+            border: 1px solid var(--border);
+        }
+
+        .modal-btn:hover { transform: translateY(-2px); }
+
+        /* ===== Message Detail ===== */
+        .msg-detail {
+            background: var(--bg-input);
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 15px;
+        }
+
+        .msg-detail h4 {
+            color: var(--primary);
+            margin-bottom: 8px;
+        }
+
+        .msg-detail p {
+            color: var(--light-gray);
+            line-height: 1.8;
+        }
+
+        .msg-meta {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+
+        .msg-meta span {
+            color: var(--gray);
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* ===== Empty State ===== */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--gray);
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            opacity: 0.3;
+        }
+
+        .empty-state p {
+            font-size: 1rem;
+        }
+
+        /* ===== Toast ===== */
+        .admin-toast {
+            position: fixed;
+            bottom: 30px;
+            left: 30px;
+            padding: 14px 24px;
+            border-radius: 12px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--white);
+            font-family: 'Cairo', sans-serif;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s;
+            z-index: 2000;
+        }
+
+        .admin-toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .admin-toast.success { border-right: 4px solid var(--success); }
+        .admin-toast.error { border-right: 4px solid var(--danger); }
+        .admin-toast.success i { color: var(--success); }
+        .admin-toast.error i { color: var(--danger); }
+
+        /* ===== Loading Spinner ===== */
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* ===== Scrollbar ===== */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(102,126,234,0.3); border-radius: 3px; }
+
+        /* ===== Responsive ===== */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(100%);
+                width: 280px;
+                z-index: 200;
+            }
+            .sidebar.open { transform: translateX(0); }
+            .main-content { margin-right: 0; padding: 20px; }
+            .mobile-menu-btn { display: block; }
+            .stats-grid { grid-template-columns: 1fr 1fr; }
+            .form-row { grid-template-columns: 1fr; }
+            .sidebar-overlay {
+                position: fixed;
+                top: 0; left: 0;
+                width: 100%; height: 100%;
+                background: rgba(0,0,0,0.5);
+                z-index: 150;
+                display: none;
+            }
+            .sidebar-overlay.show { display: block; }
+        }
+
+        @media (max-width: 480px) {
+            .stats-grid { grid-template-columns: 1fr; }
+            .topbar h1 { font-size: 1.2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== Login Page ===== -->
+    <div class="login-page" id="loginPage">
+        <div class="login-box">
+            <div class="logo"><i class="fas fa-shield-alt"></i></div>
+            <h2>لوحة التحكم</h2>
+            <p>سجل دخولك لإدارة الموقع</p>
+            <form id="loginForm">
+                <input type="text" class="login-input" id="loginUsername" placeholder="اسم المستخدم" autocomplete="username" required>
+                <input type="password" class="login-input" id="loginPassword" placeholder="كلمة المرور" autocomplete="current-password" required>
+                <button type="submit" class="login-btn" id="loginBtn">
+                    <span id="loginBtnText">تسجيل الدخول</span>
+                </button>
+            </form>
+            <p class="login-error" id="loginError"></p>
+        </div>
+    </div>
+
+    <!-- ===== Dashboard ===== -->
+    <div class="dashboard" id="dashboard">
+
+        <!-- Sidebar Overlay (Mobile) -->
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-logo">
+                <h3><i class="fas fa-code"></i> لوحة التحكم</h3>
+                <span>إدارة الموقع الشخصي</span>
+            </div>
+            <ul class="sidebar-nav">
+                <li><a href="#" data-section="overview" class="active"><i class="fas fa-th-large"></i> نظرة عامة</a></li>
+                <li><a href="#" data-section="messages"><i class="fas fa-envelope"></i> الرسائل <span class="badge" id="msgBadge">0</span></a></li>
+                <li><a href="#" data-section="projects"><i class="fas fa-briefcase"></i> المشاريع</a></li>
+                <li><a href="#" data-section="testimonials"><i class="fas fa-star"></i> آراء العملاء</a></li>
+                <li><a href="#" data-section="services"><i class="fas fa-cogs"></i> الخدمات</a></li>
+                <li><a href="#" data-section="subscribers"><i class="fas fa-users"></i> المشتركين</a></li>
+            </ul>
+            <div class="sidebar-bottom">
+                <a href="/" style="color: var(--gray);"><i class="fas fa-external-link-alt"></i> عرض الموقع</a>
+                <a href="#" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> تسجيل الخروج</a>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="topbar">
+                <div style="display:flex; align-items:center; gap:12px;">
+                    <button class="mobile-menu-btn" id="mobileMenuBtn"><i class="fas fa-bars"></i></button>
+                    <h1 id="pageTitle">نظرة عامة</h1>
+                </div>
+                <div class="admin-info">
+                    <span id="adminName">الأدمن</span>
+                    <div class="admin-avatar"><i class="fas fa-user"></i></div>
+                </div>
+            </div>
+
+            <!-- ===== Overview Section ===== -->
+            <div class="content-section active" id="sec-overview">
+                <div class="stats-grid" id="statsGrid">
+                    <div class="stat-card">
+                        <div class="stat-icon purple"><i class="fas fa-envelope"></i></div>
+                        <div class="stat-info">
+                            <h3 id="statMessages">0</h3>
+                            <p>رسائل التواصل</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon green"><i class="fas fa-briefcase"></i></div>
+                        <div class="stat-info">
+                            <h3 id="statProjects">0</h3>
+                            <p>المشاريع</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon orange"><i class="fas fa-eye"></i></div>
+                        <div class="stat-info">
+                            <h3 id="statVisitors">0</h3>
+                            <p>الزوار اليوم</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon pink"><i class="fas fa-users"></i></div>
+                        <div class="stat-info">
+                            <h3 id="statSubscribers">0</h3>
+                            <p>المشتركين</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section-card">
+                    <div class="section-header">
+                        <h2><i class="fas fa-clock"></i> آخر الرسائل</h2>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>الاسم</th>
+                                    <th>البريد</th>
+                                    <th>الموضوع</th>
+                                    <th>الوقت</th>
+                                    <th>الحالة</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recentMessagesTable">
+                                <tr>
+                                    <td colspan="5" style="text-align:center; padding:40px; color:var(--gray);">
+                                        <i class="fas fa-spinner fa-spin"></i> جاري التحميل...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== Messages Section ===== -->
+            <div class="content-section" id="sec-messages">
+                <div class="section-card">
+                    <div class="section-header">
+                        <h2><i class="fas fa-envelope"></i> كل الرسائل</h2>
+                        <div style="display:flex; gap:8px;">
+                            <button class="add-btn" style="background: var(--bg-input); border: 1px solid var(--border);" onclick="loadMessages('all')">الكل</button>
+                            <button class="add-btn" style="background: var(--bg-input); border: 1px solid var(--border);" onclick="loadMessages('unread')">غير مقروءة</button>
+                            <button class="add-btn" style="background: var(--bg-input); border: 1px solid var(--border);" onclick="loadMessages('starred')">المميزة</button>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>الاسم</th>
+                                    <th>البريد</th>
+                                    <th>الموضوع</th>
+                                    <th>الوقت</th>
+                                    <th>الحالة</th>
+                                    <th>إجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="messagesTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== Projects Section ===== -->
+            <div class="content-section" id="sec-projects">
+                <div class="section-card">
+                    <div class="section-header">
+                        <h2><i class="fas fa-briefcase"></i> المشاريع</h2>
+                        <button class="add-btn" onclick="openProjectModal()">
+                            <i class="fas fa-plus"></i> إضافة مشروع
+                        </button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>العنوان</th>
+                                    <th>الفئة</th>
+                                    <th>التقنيات</th>
+                                    <th>إجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="projectsTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== Testimonials Section ===== -->
+            <div class="content-section" id="sec-testimonials">
+                <div class="section-card">
+                    <div class="section-header">
+                        <h2><i class="fas fa-star"></i> آراء العملاء</h2>
+                        <button class="add-btn" onclick="openTestimonialModal()">
+                            <i class="fas fa-plus"></i> إضافة رأي
+                        </button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>الاسم</th>
+                                    <th>الدور</th>
+                                    <th>التقييم</th>
+                                    <th>النص</th>
+                                    <th>إجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="testimonialsTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== Services Section ===== -->
+            <div class="content-section" id="sec-services">
+                <div class="section-card">
+                    <div class="section-header">
+                        <h2><i class="fas fa-cogs"></i> الخدمات</h2>
+                        <button class="add-btn" onclick="openServiceModal()">
+                            <i class="fas fa-plus"></i> إضافة خدمة
+                        </button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>الأيقونة</th>
+                                    <th>العنوان</th>
+                                    <th>الوصف</th>
+                                    <th>إجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="servicesTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== Subscribers Section ===== -->
+            <div class="content-section" id="sec-subscribers">
+                <div class="section-card">
+                    <div class="section-header">
+                        <h2><i class="fas fa-users"></i> مشتركو النشرة البريدية</h2>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>البريد الإلكتروني</th>
+                                    <th>تاريخ الاشتراك</th>
+                                </tr>
+                            </thead>
+                            <tbody id="subscribersTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== Admin Modal ===== -->
+    <div class="admin-modal" id="adminModal">
+        <div class="modal-box" id="modalBox"></div>
+    </div>
+
+    <!-- ===== Toast ===== -->
+    <div class="admin-toast" id="adminToast">
+        <i class="fas fa-check-circle"></i>
+        <span id="toastText"></span>
+    </div>
+
+    <!-- ===== JavaScript ===== -->
+    <script>
+        const API = '';  // Same origin
+
+        // ============================================
+        // 🔧 Utility Functions
+        // ============================================
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('adminToast');
+            const icon = toast.querySelector('i');
+            document.getElementById('toastText').textContent = message;
+            toast.className = `admin-toast ${type}`;
+            icon.className = type === 'success' ? 'fas fa-check-circle' : 'fas fa-exclamation-circle';
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        async function apiCall(url, method = 'GET', data = null) {
+            const options = {
+                method,
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'include'
+            };
+            if (data) options.body = JSON.stringify(data);
+
+            try {
+                const res = await fetch(API + url, options);
+                const json = await res.json();
+                if (!res.ok) {
+                    throw new Error(json.error || 'حدث خطأ');
+                }
+                return json;
+            } catch (err) {
+                if (err.message.includes('غير مصرح')) {
+                    showLoginPage();
+                }
+                throw err;
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('adminModal').classList.remove('active');
+        }
+
+        // ============================================
+        // 🔐 Authentication
+        // ============================================
+        function showLoginPage() {
+            document.getElementById('loginPage').style.display = 'flex';
+            document.getElementById('dashboard').style.display = 'none';
+        }
+
+        function showDashboard() {
+            document.getElementById('loginPage').style.display = 'none';
+            document.getElementById('dashboard').style.display = 'block';
+            loadDashboard();
+        }
+
+        // Check if already logged in
+        async function checkAuth() {
+            try {
+                const data = await apiCall('/api/admin/check');
+                if (data.authenticated) {
+                    document.getElementById('adminName').textContent = data.admin.username;
+                    showDashboard();
+                } else {
+                    showLoginPage();
+                }
+            } catch {
+                showLoginPage();
+            }
+        }
+
+        // Login Form
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('loginBtn');
+            const btnText = document.getElementById('loginBtnText');
+            const error = document.getElementById('loginError');
+
+            btn.disabled = true;
+            btnText.innerHTML = '<span class="spinner"></span>';
+            error.style.display = 'none';
+
+            try {
+                const data = await apiCall('/api/admin/login', 'POST', {
+                    username: document.getElementById('loginUsername').value,
+                    password: document.getElementById('loginPassword').value
+                });
+                document.getElementById('adminName').textContent = data.admin.username;
+                showDashboard();
+                showToast(data.message);
+            } catch (err) {
+                error.textContent = err.message;
+                error.style.display = 'block';
+            } finally {
+                btn.disabled = false;
+                btnText.textContent = 'تسجيل الدخول';
+            }
+        });
+
+        // Logout
+        document.getElementById('logoutBtn').addEventListener('click', async (e) => {
+            e.preventDefault();
+            await apiCall('/api/admin/logout', 'POST');
+            showLoginPage();
+            showToast('تم تسجيل الخروج');
+        });
+
+        // ============================================
+        // 📊 Dashboard / Overview
+        // ============================================
+        async function loadDashboard() {
+            try {
+                const stats = await apiCall('/api/stats');
+
+                document.getElementById('statMessages').textContent = stats.contacts.total;
+                document.getElementById('statProjects').textContent = stats.projects;
+                document.getElementById('statVisitors').textContent = stats.visitors.today;
+                document.getElementById('statSubscribers').textContent = stats.subscribers;
+                document.getElementById('msgBadge').textContent = stats.contacts.unread;
+
+                // Recent messages
+                const table = document.getElementById('recentMessagesTable');
+                if (stats.recent_contacts.length === 0) {
+                    table.innerHTML = '<tr><td colspan="5"><div class="empty-state"><i class="fas fa-inbox"></i><p>لا توجد رسائل بعد</p></div></td></tr>';
+                } else {
+                    table.innerHTML = stats.recent_contacts.map(c => `
+                        <tr>
+                            <td><strong>${c.name}</strong></td>
+                            <td>${c.email}</td>
+                            <td>${c.subject || '—'}</td>
+                            <td style="color:var(--gray); font-size:0.85rem;">${c.time_ago}</td>
+                            <td><span class="status ${c.is_read ? 'status-read' : 'status-unread'}">${c.is_read ? 'مقروءة' : 'جديدة'}</span></td>
+                        </tr>
+                    `).join('');
+                }
+            } catch (err) {
+                console.error('Dashboard error:', err);
+            }
+        }
+
+        // ============================================
+        // 📧 Messages
+        // ============================================
+        async function loadMessages(filter = 'all') {
+            try {
+                const data = await apiCall(`/api/contacts?filter=${filter}&per_page=50`);
+                const table = document.getElementById('messagesTable');
+
+                if (data.contacts.length === 0) {
+                    table.innerHTML = '<tr><td colspan="6"><div class="empty-state"><i class="fas fa-inbox"></i><p>لا توجد رسائل</p></div></td></tr>';
+                    return;
+                }
+
+                table.innerHTML = data.contacts.map(c => `
+                    <tr style="${!c.is_read ? 'background: rgba(102,126,234,0.03);' : ''}">
+                        <td><strong>${c.name}</strong></td>
+                        <td>${c.email}</td>
+                        <td>${c.subject || '—'}</td>
+                        <td style="color:var(--gray); font-size:0.85rem;">${c.time_ago}</td>
+                        <td><span class="status ${c.is_read ? 'status-read' : 'status-unread'}">${c.is_read ? 'مقروءة' : 'جديدة'}</span></td>
+                        <td>
+                            <div class="action-btns">
+                                <button class="action-btn" title="عرض" onclick="viewMessage(${c.id})"><i class="fas fa-eye"></i></button>
+                                <button class="action-btn success" title="${c.is_read ? 'غير مقروءة' : 'مقروءة'}" onclick="toggleRead(${c.id}, ${!c.is_read})"><i class="fas fa-${c.is_read ? 'envelope' : 'envelope-open'}"></i></button>
+                                <button class="action-btn danger" title="حذف" onclick="deleteMessage(${c.id})"><i class="fas fa-trash"></i></button>
+                            </div>
+                        </td>
+                    </tr>
+                `).join('');
+            } catch (err) {
+                showToast(err.message, 'error');
+            }
+        }
+
+        async function viewMessage(id) {
+            try {
+                const data = await apiCall('/api/contacts?per_page=100');
+                const msg = data.contacts.find(c => c.id === id);
+                if (!msg) return;
+
+                // Mark as read
+                if (!msg.is_read) {
+                    await apiCall(`/api/contacts/${id}`, 'PATCH', { is_read: true });
+                }
+
+                document.getElementById('modalBox').innerHTML = `
+                    <h3><i class="fas fa-envelope-open-text"></i> تفاصيل الرسالة</h3>
+                    <div class="msg-meta">
+                        <span><i class="fas fa-user"></i> ${msg.name}</span>
+                        <span><i class="fas fa-envelope"></i> ${msg.email}</span>
+                        <span><i class="fas fa-clock"></i> ${msg.time_ago}</span>
+                    </div>
+                    ${msg.subject ? `<p style="color:var(--primary); font-weight:600; margin-bottom:10px;">الموضوع: ${msg.subject}</p>` : ''}
+                    <div class="msg-detail">
+                        <h4>الرسالة:</h4>
+                        <p>${msg.message}</p>
+                    </div>
+                    <div class="modal-actions">
+                        <a href="mailto:${msg.email}" class="modal-btn modal-btn-primary" style="text-align:center; text-decoration:none; color:#fff;">
+                            <i class="fas fa-reply"></i> رد عبر البريد
+                        </a>
+                        <button class="modal-btn modal-btn-cancel" onclick="closeModal()">إغلاق</button>
+                    </div>
+                `;
+                document.getElementById('adminModal').classList.add('active');
+                loadMessages();
+                loadDashboard();
+            } catch (err) {
+                showToast(err.message, 'error');
+            }
+        }
+
+        async function toggleRead(id, isRead) {
+            try {
+                await apiCall(`/api/contacts/${id}`, 'PATCH', { is_read: isRead });
+                loadMessages();
+                loadDashboard();
+            } catch (err) {
+                showToast(err.message, 'error');
+            }
+        }
+
+        async function deleteMessage(id) {
+            if (!confirm('هل أنت متأكد من حذف هذه الرسالة؟')) return;
+            try {
+                await apiCall(`/api/contacts/${id}`, 'DELETE');
+                showToast('تم حذف الرسالة');
+                loadMessages();
+                loadDashboard();
+            } catch (err) {
+                showToast(err.message, 'error');
+            }
+        }
+
+        // ============================================
+        // 💼 Projects
+        // ============================================
+        async function loadProjects() {
+            try {
+                const data = await apiCall('/api/projects');
+                const table = document.getElementById('projectsTable');
+
+                if (data.projects.length === 0) {
+                    table.innerHTML = '<tr><td colspan="4"><div class="empty-state"><i class="fas fa-briefcase"></i><p>لا توجد مشاريع</p></div></td></tr>';
+                    return;
+                }
+
+                const catLabels = { web: 'مواقع', app: 'تطبيقات', design: 'تصميم' };
+                table.innerHTML = data.projects.map(p => `
+                    <tr>
+                        <td><strong><i class="${p.icon}" style="color:var(--primary); margin-left:8px;"></i> ${p.title}</strong></td>
+                        <td>${catLabels[p.category] || p.category}</td>
+                        <td>${p.technologies.slice(0, 3).map(t => `<span style="padding:2px 10px; background:rgba(102,126,234,0.1); border-radius:50px; font-size:0.8rem; margin-left:4px;">${t}</span>`).join('')}</td>
+                        <td>
+                            <div class="action-btns">
+                                <button class="action-btn danger" title="حذف" onclick="deleteProject(${p.id})"><i class="fas fa-trash"></i></button>
+                            </div>
+                        </td>
+                    </tr>
+                `).join('');
+            } catch (err) {
+                showToast(err.message, 'error');
+            }
+        }
+
+        function openProjectModal() {
+            document.getElementById('modalBox').innerHTML = `
+                <h3><i class="fas fa-plus-circle"></i> إضافة مشروع جديد</h3>
+                <form onsubmit="submitProject(event)">
+                    <div class="form-group">
+                        <label>عنوان المشروع *</label>
+                        <input type="text" class="form-input" id="projTitle" required>
+                    </div>
+                    <div class="form-group">
+                        <label>وصف مختصر</label>
+                        <input type="text" class="form-input" id="projShortDesc">
+                    </div>
+                    <div class="form-group">
+                        <label>الوصف الكامل *</label>
+                        <textarea class="form-input" id="projDesc" required></textarea>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>الفئة</label>
+                            <select class="form-input" id="projCategory">
+                                <option value="web">مواقع</option>
+                                <option value="app">تطبيقات</option>
+                                <option value="design">تصميم</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>الأيقونة (Font Awesome)</label>
+                            <input type="text" class="form-input" id="projIcon" value="fas fa-code" placeholder="fas fa-code">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>التقنيات (مفصولة بفاصلة)</label>
+                        <input type="text" class="form-input" id="projTech" placeholder="React,Node.js,MongoDB">
+                    </div>
+                    <div class="form-group">
+                        <label>التدرج اللوني</label>
+                        <input type="text" class="form-input" id="projGradient" value="linear-gradient(135deg, #667eea, #764ba2)">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>رابط المعاينة</label>
+                            <input type="url" class="form-input" id="projLive" placeholder="https://...">
+                        </div>
+                        <div class="form-group">
+                            <label>رابط GitHub</label>
+                            <input type="url" class="form-input" id="projGithub" placeholder="https://github.com/...">
+                        </div>
+                    </div>
+                    <div class="modal-actions">
+                        <button type="submit" class="modal-btn modal-btn-primary">إضافة المشروع</button>
+                        <button type="button" class="modal-btn modal-btn-cancel" onclick="closeModal()">إلغاء</button>
+                    </div>
+                </form>
+            `;
+            document.getElementById('adminModal').classList.add('active');
+        }
+
+        async function submitProject(e) {
+            e.preventDefault();
+            try {
+                await apiCall('/api/projects', 'POST', {
+                    title: document.getElementById('projTitle').value,
+                    short_desc: document.getElementById('projShortDesc').value,
+                    description: document.getElementById('projDesc').value,
+                    category: document.getElementById('projCategory').value,
+                    icon: document.getElementById('projIcon').value,
+                    technologies: document.getElementById('projTech').value,
+                    gradient: document.getElementById('projGradient').value,
+                    live_url: document.getElementById('projLive').value || '#',
+                    github_url: document.getElementById('projGithub').value || '#'
+                });
+                closeModal();
+                showToast('تم إضافة المشروع بنجاح');
+                loadProjects();
+                loadDashboard();
+            } catch (err) {
+                showToast(err.message, 'error');
+            }
+        }
+
+        async function deleteProject(id) {
+            if (!confirm('هل أنت متأكد من حذف هذا المشروع؟')) return;
+            try {
+                await apiCall(`/api/projects/${id}`, 'DELETE');
+                showToast('تم حذف المشروع');
+                loadProjects();
+                loadDashboard();
+            } catch (err) {
+                showToast(err.message, 'error');
+            }
+        }
+
+        // ============================================
+        // ⭐ Testimonials
+        // ============================================
+        async function loadTestimonials() {
+            try {
+                const data = await apiCall('/api/testimonials');
+                const table = document.getElementById('testimonialsTable');
+
+                if (data.testimonials.length === 0) {
+                    table.innerHTML = '<tr><td colspan="5"><div class="empty-state"><i class="fas fa-star"></i><p>لا توجد آراء</p></div></td></tr>';
+                    return;
+                }
+
+                table.innerHTML = data.testimonials.map(t => `
+                    <tr>
+                        <td><strong><i class="${t.icon}" style="color:var(--primary); margin-left:6px;"></i> ${t.name}</strong></td>
+                        <td>${t.role}</td>
+                        <td style="color:var(--warning);">${'★'.repeat(Math.floor(t.rating))}${t.rating % 1 ? '½' : ''}</td>
+                        <td style="max-width:200px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${t.text}</td>
+                        <td>
+                            <div class="action-btns">
+                                <button class="action-btn danger" title="حذف" onclick="deleteTestimonial(${t.id})"><i class="fas fa-trash"></i></button>
+                            </div>
+                        </td>
+                    </tr>
+                `).join('');
+            } catch (err) {
+                showToast(err.message, 'error');
+            }
+        }
+
+        function openTestimonialModal() {
+            document.getElementById('modalBox').innerHTML = `
+                <h3><i class="fas fa-plus-circle"></i> إضافة رأي عميل</h3>
+                <form onsubmit="submitTestimonial(event)">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>اسم العميل *</label>
+                            <input type="text" class="form-input" id="testName" required>
+                        </div>
+                        <div class="form-group">
+                            <label>الدور / المنصب</label>
+                            <input type="text" class="form-input" id="testRole" placeholder="مدير شركة">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>نص الرأي *</label>
+                        <textarea class="form-input" id="testText" required></textarea>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>التقييم (1-5)</label>
+                            <input type="number" class="form-input" id="testRating" min="1" max="5" step="0.5" value="5">
+                        </div>
+                        <div class="form-group">
+                            <label>الأيقونة</label>
+                            <input type="text" class="form-input" id="testIcon" value="fas fa-user">
+                        </div>
+                    </div>
+                    <div class="modal-actions">
+                        <button type="submit" class="modal-btn modal-btn-primary">إضافة الرأي</button>
+                        <button type="button" class="modal-btn modal-btn-cancel" onclick="closeModal()">إلغاء</button>
+                    </div>
+                </form>
+            `;
+            document.getElementById('adminModal').classList.add('active');
+        }
+
+        async function submitTestimonial(e) {
+            e.preventDefault();
+            try {
+                await apiCall('/api/testimonials', 'POST', {
+                    name: document.getElementById('testName').value,
+                    role: document.getElementById('testRole').value,
+                    text: document.getElementById('testText').value,
+                    rating: parseFloat(document.getElementById('testRating').value),
+                    icon: document.getElementById('testIcon').value
+                });
+                closeModal();
+                showToast('تم إضافة الرأي بنجاح');
+                loadTestimonials();
+            } catch (err) {
+                showToast(err.message, 'error');
+            }
+        }
+
+        async function deleteTestimonial(id) {
+            if (!confirm('هل أنت متأكد من الحذف؟')) return;
+            try {
+                await apiCall(`/api/testimonials/${id}`, 'DELETE');
+                showToast('تم الحذف');
+                loadTestimonials();
+            } catch (err) {
+                showToast(err.message, 'error');
+            }
+        }
+
+        // ============================================
+        // 🛠️ Services
+        // ============================================
+        async function loadServices() {
+            try {
+                const data = await apiCall('/api/services');
+                const table = document.getElementById('servicesTable');
+
+                if (data.services.length === 0) {
+                    table.innerHTML = '<tr><td colspan="4"><div class="empty-state"><i class="fas fa-cogs"></i><p>لا توجد خدمات</p></div></td></tr>';
+                    return;
+                }
+
+                table.innerHTML = data.services.map(s => `
+                    <tr>
+                        <td><i class="${s.icon}" style="font-size:1.3rem; color:var(--primary);"></i></td>
+                        <td><strong>${s.title}</strong></td>
+                        <td style="max-width:250px; color:var(--gray);">${s.description}</td>
+                        <td>
+                            <div class="action-btns">
+                                <button class="action-btn danger" title="حذف" onclick="deleteService(${s.id})"><i class="fas fa-trash"></i></button>
+                            </div>
+                        </td>
+                    </tr>
+                `).join('');
+            } catch (err) {
+                showToast(err.message, 'error');
+            }
+        }
+
+        function openServiceModal() {
+            document.getElementById('modalBox').innerHTML = `
+                <h3><i class="fas fa-plus-circle"></i> إضافة خدمة جديدة</h3>
+                <form onsubmit="submitService(event)">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>عنوان الخدمة *</label>
+                            <input type="text" class="form-input" id="srvTitle" required>
+                        </div>
+                        <div class="form-group">
+                            <label>الأيقونة</label>
+                            <input type="text" class="form-input" id="srvIcon" value="fas fa-code">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>الوصف</label>
+                        <textarea class="form-input" id="srvDesc"></textarea>
+                    </div>
+                    <div class="modal-actions">
+                        <button type="submit" class="modal-btn modal-btn-primary">إضافة الخدمة</button>
+                        <button type="button" class="modal-btn modal-btn-cancel" onclick="closeModal()">إلغاء</button>
+                    </div>
+                </form>
+            `;
+            document.getElementById('adminModal').classList.add('active');
+        }
+
+        async function submitService(e) {
+            e.preventDefault();
+            try {
+                await apiCall('/api/services', 'POST', {
+                    title: document.getElementById('srvTitle').value,
+                    description: document.getElementById('srvDesc').value,
+                    icon: document.getElementById('srvIcon').value
+                });
+                closeModal();
+                showToast('تم إضافة الخدمة');
+                loadServices();
+            } catch (err) {
+                showToast(err.message, 'error');
+            }
+        }
+
+        async function deleteService(id) {
+            if (!confirm('هل أنت متأكد من الحذف؟')) return;
+            try {
+                await apiCall(`/api/services/${id}`, 'DELETE');
+                showToast('تم الحذف');
+                loadServices();
+            } catch (err) {
+                showToast(err.message, 'error');
+            }
+        }
+
+        // ============================================
+        // 👥 Subscribers
+        // ============================================
+        async function loadSubscribers() {
+            try {
+                const data = await apiCall('/api/subscribers');
+                const table = document.getElementById('subscribersTable');
+
+                if (data.subscribers.length === 0) {
+                    table.innerHTML = '<tr><td colspan="3"><div class="empty-state"><i class="fas fa-users"></i><p>لا يوجد مشتركين</p></div></td></tr>';
+                    return;
+                }
+
+                table.innerHTML = data.subscribers.map((s, i) => `
+                    <tr>
+                        <td>${i + 1}</td>
+                        <td>${s.email}</td>
+                        <td style="color:var(--gray);">${new Date(s.created_at).toLocaleDateString('ar-EG')}</td>
+                    </tr>
+                `).join('');
+            } catch (err) {
+                showToast(err.message, 'error');
+            }
+        }
+
+        // ============================================
+        // 🧭 Navigation
+        // ============================================
+        const navLinks = document.querySelectorAll('.sidebar-nav a');
+        const titles = {
+            overview: 'نظرة عامة',
+            messages: 'الرسائل',
+            projects: 'المشاريع',
+            testimonials: 'آراء العملاء',
+            services: 'الخدمات',
+            subscribers: 'المشتركين'
+        };
+
+        const loaders = {
+            overview: loadDashboard,
+            messages: () => loadMessages('all'),
+            projects: loadProjects,
+            testimonials: loadTestimonials,
+            services: loadServices,
+            subscribers: loadSubscribers
+        };
+
+        navLinks.forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const section = link.dataset.section;
+
+                // Update active link
+                navLinks.forEach(l => l.classList.remove('active'));
+                link.classList.add('active');
+
+                // Update title
+                document.getElementById('pageTitle').textContent = titles[section] || section;
+
+                // Show section
+                document.querySelectorAll('.content-section').forEach(s => s.classList.remove('active'));
+                document.getElementById(`sec-${section}`).classList.add('active');
+
+                // Load data
+                if (loaders[section]) loaders[section]();
+
+                // Close mobile sidebar
+                document.getElementById('sidebar').classList.remove('open');
+                document.getElementById('sidebarOverlay').classList.remove('show');
+            });
+        });
+
+        // Mobile sidebar
+        document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+            document.getElementById('sidebar').classList.toggle('open');
+            document.getElementById('sidebarOverlay').classList.toggle('show');
+        });
+
+        document.getElementById('sidebarOverlay').addEventListener('click', () => {
+            document.getElementById('sidebar').classList.remove('open');
+            document.getElementById('sidebarOverlay').classList.remove('show');
+        });
+
+        // Close modal on overlay click
+        document.getElementById('adminModal').addEventListener('click', (e) => {
+            if (e.target === document.getElementById('adminModal')) closeModal();
+        });
+
+        // ESC to close modal
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeModal();
+        });
+
+        // ============================================
+        // 🚀 Initialize
+        // ============================================
+        checkAuth();
+    </script>
+</body>
+</html>

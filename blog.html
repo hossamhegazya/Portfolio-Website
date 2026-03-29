@@ -1,0 +1,1406 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>المدونة | أحمد محمد</title>
+    <meta name="description" content="مقالات في البرمجة والتصميم والتقنية - مدونة أحمد محمد">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-dark: #0f0f23;
+            --bg-card: #1a1a3e;
+            --bg-input: #12122b;
+            --primary: #667eea;
+            --secondary: #764ba2;
+            --accent: #f093fb;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --white: #e6f1ff;
+            --gray: #8892b0;
+            --light-gray: #a8b2d1;
+            --border: rgba(102,126,234,0.15);
+            --gradient: linear-gradient(135deg, #667eea, #764ba2);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: var(--bg-dark);
+            color: var(--white);
+            min-height: 100vh;
+            line-height: 1.8;
+        }
+
+        a { text-decoration: none; color: inherit; }
+
+        /* ===== Scrollbar ===== */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-dark); }
+        ::-webkit-scrollbar-thumb { background: var(--gradient); border-radius: 4px; }
+
+        /* ===== Navbar ===== */
+        .navbar {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            padding: 15px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            background: rgba(15,15,35,0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .navbar .logo {
+            font-size: 1.6rem;
+            font-weight: 900;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .navbar .nav-links {
+            display: flex;
+            gap: 25px;
+            list-style: none;
+        }
+
+        .navbar .nav-links a {
+            color: var(--gray);
+            font-weight: 600;
+            transition: 0.3s;
+            padding: 5px 0;
+        }
+
+        .navbar .nav-links a:hover,
+        .navbar .nav-links a.active {
+            color: var(--primary);
+        }
+
+        /* ===== Hero Section ===== */
+        .blog-hero {
+            padding: 140px 40px 60px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .blog-hero::before {
+            content: '';
+            position: absolute;
+            top: -50%; left: -50%;
+            width: 200%; height: 200%;
+            background: radial-gradient(circle at 30% 50%, rgba(102,126,234,0.1) 0%, transparent 50%),
+                        radial-gradient(circle at 70% 50%, rgba(118,75,162,0.1) 0%, transparent 50%);
+            animation: heroGlow 10s ease infinite alternate;
+        }
+
+        @keyframes heroGlow {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(10deg); }
+        }
+
+        .blog-hero h1 {
+            font-size: 3rem;
+            font-weight: 900;
+            margin-bottom: 15px;
+            position: relative;
+        }
+
+        .blog-hero h1 span {
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .blog-hero p {
+            color: var(--gray);
+            font-size: 1.2rem;
+            max-width: 600px;
+            margin: 0 auto 30px;
+            position: relative;
+        }
+
+        /* ===== Search Bar ===== */
+        .search-container {
+            max-width: 600px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .search-container input {
+            width: 100%;
+            padding: 16px 60px 16px 25px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 50px;
+            color: var(--white);
+            font-size: 1rem;
+            font-family: 'Cairo', sans-serif;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        .search-container input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 20px rgba(102,126,234,0.2);
+        }
+
+        .search-container input::placeholder { color: var(--gray); }
+
+        .search-container .search-btn {
+            position: absolute;
+            left: 5px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: var(--gradient);
+            border: none;
+            color: white;
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.1rem;
+            transition: 0.3s;
+        }
+
+        .search-container .search-btn:hover { transform: translateY(-50%) scale(1.1); }
+
+        /* ===== Categories ===== */
+        .categories-bar {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            padding: 30px 40px;
+            flex-wrap: wrap;
+        }
+
+        .cat-btn {
+            padding: 8px 22px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 25px;
+            color: var(--gray);
+            font-family: 'Cairo', sans-serif;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .cat-btn:hover, .cat-btn.active {
+            background: var(--gradient);
+            color: white;
+            border-color: transparent;
+            transform: translateY(-2px);
+        }
+
+        .cat-btn .count {
+            background: rgba(255,255,255,0.2);
+            padding: 1px 8px;
+            border-radius: 10px;
+            margin-right: 5px;
+            font-size: 0.8rem;
+        }
+
+        /* ===== Blog Grid ===== */
+        .blog-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px 40px 60px;
+        }
+
+        .blog-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 30px;
+        }
+
+        /* ===== Blog Card ===== */
+        .blog-card {
+            background: var(--bg-card);
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            overflow: hidden;
+            transition: 0.4s;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .blog-card:hover {
+            transform: translateY(-8px);
+            border-color: var(--primary);
+            box-shadow: 0 20px 50px rgba(102,126,234,0.15);
+        }
+
+        .blog-card .card-header {
+            height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .blog-card .card-header i {
+            font-size: 4rem;
+            color: white;
+            opacity: 0.9;
+            z-index: 1;
+            transition: 0.4s;
+        }
+
+        .blog-card:hover .card-header i {
+            transform: scale(1.2) rotate(5deg);
+        }
+
+        .blog-card .card-header .featured-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: var(--warning);
+            color: #000;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            z-index: 2;
+        }
+
+        .blog-card .card-body {
+            padding: 25px;
+        }
+
+        .blog-card .card-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            font-size: 0.85rem;
+            color: var(--gray);
+        }
+
+        .blog-card .card-category {
+            background: rgba(102,126,234,0.15);
+            color: var(--primary);
+            padding: 3px 12px;
+            border-radius: 12px;
+            font-weight: 600;
+        }
+
+        .blog-card .card-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            line-height: 1.5;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .blog-card .card-excerpt {
+            color: var(--gray);
+            font-size: 0.95rem;
+            line-height: 1.7;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            margin-bottom: 15px;
+        }
+
+        .blog-card .card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 15px;
+            border-top: 1px solid var(--border);
+        }
+
+        .blog-card .card-stats {
+            display: flex;
+            gap: 15px;
+            color: var(--gray);
+            font-size: 0.85rem;
+        }
+
+        .blog-card .card-stats span i { margin-left: 4px; }
+
+        .blog-card .read-more {
+            color: var(--primary);
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: 0.3s;
+        }
+
+        .blog-card:hover .read-more { color: var(--accent); }
+
+        .blog-card .card-tags {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+
+        .blog-card .tag {
+            background: rgba(102,126,234,0.1);
+            color: var(--primary);
+            padding: 2px 10px;
+            border-radius: 10px;
+            font-size: 0.75rem;
+        }
+
+        /* ===== Single Post View ===== */
+        .post-view {
+            display: none;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 120px 40px 60px;
+        }
+
+        .post-view.active { display: block; }
+        .blog-listing.hidden { display: none; }
+
+        .post-view .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--primary);
+            font-weight: 600;
+            margin-bottom: 30px;
+            cursor: pointer;
+            transition: 0.3s;
+            font-size: 1rem;
+            background: none;
+            border: none;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        .post-view .back-btn:hover { color: var(--accent); }
+
+        .post-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .post-header .post-category {
+            display: inline-block;
+            background: var(--gradient);
+            color: white;
+            padding: 5px 20px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .post-header h1 {
+            font-size: 2.5rem;
+            font-weight: 900;
+            line-height: 1.4;
+            margin-bottom: 20px;
+        }
+
+        .post-header .post-meta {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            color: var(--gray);
+            font-size: 0.95rem;
+            flex-wrap: wrap;
+        }
+
+        .post-header .post-meta span i {
+            margin-left: 6px;
+            color: var(--primary);
+        }
+
+        .post-content {
+            background: var(--bg-card);
+            border-radius: 24px;
+            border: 1px solid var(--border);
+            padding: 50px;
+            margin-bottom: 40px;
+        }
+
+        .post-content h2 {
+            font-size: 1.6rem;
+            color: var(--white);
+            margin: 30px 0 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .post-content h2:first-child { margin-top: 0; }
+
+        .post-content h3 {
+            font-size: 1.3rem;
+            color: var(--primary);
+            margin: 25px 0 10px;
+        }
+
+        .post-content p {
+            color: var(--light-gray);
+            margin-bottom: 15px;
+            font-size: 1.05rem;
+        }
+
+        .post-content ul, .post-content ol {
+            color: var(--light-gray);
+            padding-right: 25px;
+            margin-bottom: 15px;
+        }
+
+        .post-content li {
+            margin-bottom: 8px;
+            font-size: 1.05rem;
+        }
+
+        .post-content strong { color: var(--white); }
+
+        .post-content code {
+            background: rgba(102,126,234,0.15);
+            color: var(--accent);
+            padding: 2px 8px;
+            border-radius: 5px;
+            font-size: 0.9rem;
+        }
+
+        /* ===== Post Actions ===== */
+        .post-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            padding: 20px 30px;
+            background: var(--bg-card);
+            border-radius: 16px;
+            border: 1px solid var(--border);
+        }
+
+        .post-actions .like-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: none;
+            border: 2px solid var(--danger);
+            color: var(--danger);
+            padding: 10px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-family: 'Cairo', sans-serif;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: 0.3s;
+        }
+
+        .post-actions .like-btn:hover,
+        .post-actions .like-btn.liked {
+            background: var(--danger);
+            color: white;
+        }
+
+        .post-actions .share-btns {
+            display: flex;
+            gap: 10px;
+        }
+
+        .post-actions .share-btn {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            border: none;
+            color: white;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: 0.3s;
+        }
+
+        .post-actions .share-btn:hover { transform: translateY(-3px); }
+        .share-btn.twitter { background: #1da1f2; }
+        .share-btn.facebook { background: #1877f2; }
+        .share-btn.linkedin { background: #0a66c2; }
+        .share-btn.copy { background: var(--primary); }
+
+        /* ===== Post Tags ===== */
+        .post-tags {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 40px;
+        }
+
+        .post-tags .tag {
+            background: var(--bg-card);
+            color: var(--primary);
+            padding: 6px 18px;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: 0.3s;
+            cursor: pointer;
+        }
+
+        .post-tags .tag:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* ===== Comments Section ===== */
+        .comments-section {
+            background: var(--bg-card);
+            border-radius: 24px;
+            border: 1px solid var(--border);
+            padding: 40px;
+            margin-bottom: 40px;
+        }
+
+        .comments-section h3 {
+            font-size: 1.4rem;
+            margin-bottom: 25px;
+        }
+
+        .comments-section h3 .count {
+            color: var(--primary);
+        }
+
+        .comment-item {
+            padding: 20px;
+            border-radius: 16px;
+            background: var(--bg-input);
+            margin-bottom: 15px;
+            border: 1px solid var(--border);
+        }
+
+        .comment-item .comment-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .comment-item .comment-author {
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .comment-item .comment-date {
+            color: var(--gray);
+            font-size: 0.85rem;
+        }
+
+        .comment-item .comment-text {
+            color: var(--light-gray);
+            line-height: 1.8;
+        }
+
+        /* ===== Comment Form ===== */
+        .comment-form {
+            background: var(--bg-card);
+            border-radius: 24px;
+            border: 1px solid var(--border);
+            padding: 40px;
+            margin-bottom: 40px;
+        }
+
+        .comment-form h3 {
+            font-size: 1.4rem;
+            margin-bottom: 25px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .comment-form input,
+        .comment-form textarea {
+            width: 100%;
+            padding: 14px 20px;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: var(--white);
+            font-size: 1rem;
+            font-family: 'Cairo', sans-serif;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        .comment-form input:focus,
+        .comment-form textarea:focus {
+            border-color: var(--primary);
+        }
+
+        .comment-form textarea {
+            min-height: 120px;
+            resize: vertical;
+            margin-bottom: 15px;
+        }
+
+        .comment-form input::placeholder,
+        .comment-form textarea::placeholder { color: var(--gray); }
+
+        .submit-comment {
+            background: var(--gradient);
+            color: white;
+            border: none;
+            padding: 14px 40px;
+            border-radius: 12px;
+            font-family: 'Cairo', sans-serif;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .submit-comment:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102,126,234,0.3);
+        }
+
+        /* ===== Related Posts ===== */
+        .related-posts {
+            margin-bottom: 60px;
+        }
+
+        .related-posts h3 {
+            font-size: 1.4rem;
+            margin-bottom: 25px;
+        }
+
+        .related-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .related-card {
+            background: var(--bg-card);
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            padding: 20px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .related-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-4px);
+        }
+
+        .related-card h4 {
+            font-size: 1rem;
+            margin-bottom: 8px;
+            line-height: 1.5;
+        }
+
+        .related-card .meta {
+            color: var(--gray);
+            font-size: 0.85rem;
+        }
+
+        /* ===== Loading ===== */
+        .loading {
+            text-align: center;
+            padding: 60px;
+            color: var(--gray);
+        }
+
+        .loading .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid var(--border);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* ===== Empty State ===== */
+        .empty-state {
+            text-align: center;
+            padding: 80px 20px;
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            color: var(--gray);
+            margin-bottom: 20px;
+        }
+
+        .empty-state h3 {
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+        }
+
+        .empty-state p { color: var(--gray); }
+
+        /* ===== Pagination ===== */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            padding: 40px 0;
+        }
+
+        .pagination button {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: var(--bg-card);
+            color: var(--gray);
+            font-family: 'Cairo', sans-serif;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .pagination button:hover,
+        .pagination button.active {
+            background: var(--gradient);
+            color: white;
+            border-color: transparent;
+        }
+
+        .pagination button:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        /* ===== Toast ===== */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            padding: 15px 25px;
+            border-radius: 12px;
+            color: white;
+            font-weight: 600;
+            z-index: 9999;
+            transform: translateX(120%);
+            transition: 0.4s;
+        }
+
+        .toast.show { transform: translateX(0); }
+        .toast.success { background: var(--success); }
+        .toast.error { background: var(--danger); }
+
+        /* ===== Footer ===== */
+        .footer {
+            text-align: center;
+            padding: 30px;
+            color: var(--gray);
+            border-top: 1px solid var(--border);
+        }
+
+        .footer a { color: var(--primary); }
+
+        /* ===== Mobile Menu ===== */
+        .menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            color: var(--white);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        /* ===== Responsive ===== */
+        @media (max-width: 768px) {
+            .navbar { padding: 12px 20px; }
+            .menu-toggle { display: block; }
+
+            .navbar .nav-links {
+                display: none;
+                position: absolute;
+                top: 100%;
+                left: 0; right: 0;
+                background: rgba(15,15,35,0.98);
+                flex-direction: column;
+                padding: 20px;
+                gap: 15px;
+                border-bottom: 1px solid var(--border);
+            }
+
+            .navbar .nav-links.active { display: flex; }
+
+            .blog-hero { padding: 110px 20px 40px; }
+            .blog-hero h1 { font-size: 2rem; }
+            .blog-hero p { font-size: 1rem; }
+
+            .categories-bar { padding: 20px; }
+            .blog-container { padding: 10px 20px 40px; }
+
+            .blog-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .post-view { padding: 100px 20px 40px; }
+            .post-header h1 { font-size: 1.8rem; }
+            .post-content { padding: 25px; }
+
+            .post-actions {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .comments-section,
+            .comment-form { padding: 25px; }
+        }
+
+        /* ===== Animation ===== */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .fade-in {
+            animation: fadeInUp 0.6s ease forwards;
+        }
+
+        .blog-card { animation: fadeInUp 0.6s ease forwards; }
+        .blog-card:nth-child(1) { animation-delay: 0.1s; }
+        .blog-card:nth-child(2) { animation-delay: 0.2s; }
+        .blog-card:nth-child(3) { animation-delay: 0.3s; }
+        .blog-card:nth-child(4) { animation-delay: 0.4s; }
+        .blog-card:nth-child(5) { animation-delay: 0.5s; }
+        .blog-card:nth-child(6) { animation-delay: 0.6s; }
+    </style>
+</head>
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <a href="/" class="logo">أحمد.dev</a>
+        <ul class="nav-links" id="navLinks">
+            <li><a href="/">الرئيسية</a></li>
+            <li><a href="/#about">عني</a></li>
+            <li><a href="/#services">خدماتي</a></li>
+            <li><a href="/#portfolio">أعمالي</a></li>
+            <li><a href="/blog" class="active">المدونة</a></li>
+            <li><a href="/#contact">تواصل</a></li>
+        </ul>
+        <button class="menu-toggle" id="menuToggle">
+            <i class="fas fa-bars"></i>
+        </button>
+    </nav>
+
+    <!-- ===== Blog Listing View ===== -->
+    <div class="blog-listing" id="blogListing">
+
+        <!-- Hero -->
+        <section class="blog-hero">
+            <h1>✍️ <span>المدونة</span></h1>
+            <p>مقالات ونصائح في البرمجة والتصميم والتقنية</p>
+            <div class="search-container">
+                <input type="text" id="searchInput" placeholder="ابحث في المقالات...">
+                <button class="search-btn" id="searchBtn">
+                    <i class="fas fa-search"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- Categories -->
+        <div class="categories-bar" id="categoriesBar">
+            <button class="cat-btn active" data-category="all">
+                الكل
+            </button>
+            <!-- Categories will be loaded dynamically -->
+        </div>
+
+        <!-- Blog Grid -->
+        <div class="blog-container">
+            <div class="blog-grid" id="blogGrid">
+                <div class="loading">
+                    <div class="spinner"></div>
+                    <p>جاري تحميل المقالات...</p>
+                </div>
+            </div>
+
+            <!-- Pagination -->
+            <div class="pagination" id="pagination"></div>
+        </div>
+
+    </div>
+
+    <!-- ===== Single Post View ===== -->
+    <div class="post-view" id="postView">
+        <button class="back-btn" id="backBtn">
+            <i class="fas fa-arrow-right"></i>
+            العودة للمقالات
+        </button>
+
+        <div id="postContent">
+            <!-- Post content will be loaded dynamically -->
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>صنع بـ ❤️ بواسطة <a href="/">أحمد محمد</a> &copy; 2024</p>
+    </footer>
+
+    <script>
+    // ============================================
+    // 📝 Blog JavaScript
+    // ============================================
+
+    const API = '';
+    let currentPage = 1;
+    let currentCategory = 'all';
+    let currentSearch = '';
+    let totalPages = 1;
+
+    // ===== DOM Elements =====
+    const blogListing = document.getElementById('blogListing');
+    const postView = document.getElementById('postView');
+    const blogGrid = document.getElementById('blogGrid');
+    const categoriesBar = document.getElementById('categoriesBar');
+    const pagination = document.getElementById('pagination');
+    const searchInput = document.getElementById('searchInput');
+    const searchBtn = document.getElementById('searchBtn');
+    const backBtn = document.getElementById('backBtn');
+    const postContent = document.getElementById('postContent');
+    const menuToggle = document.getElementById('menuToggle');
+    const navLinks = document.getElementById('navLinks');
+
+    // ===== Mobile Menu =====
+    if (menuToggle) {
+        menuToggle.addEventListener('click', () => {
+            navLinks.classList.toggle('active');
+            const icon = menuToggle.querySelector('i');
+            icon.className = navLinks.classList.contains('active') ? 'fas fa-times' : 'fas fa-bars';
+        });
+    }
+
+    // ===== Initialize =====
+    document.addEventListener('DOMContentLoaded', () => {
+        // Check URL hash for direct post access
+        const hash = window.location.hash;
+        if (hash && hash.startsWith('#post/')) {
+            const slug = hash.replace('#post/', '');
+            loadPost(slug);
+        } else {
+            loadPosts();
+        }
+    });
+
+    // ===== Load Posts =====
+    async function loadPosts() {
+        blogGrid.innerHTML = `
+            <div class="loading" style="grid-column: 1/-1">
+                <div class="spinner"></div>
+                <p>جاري تحميل المقالات...</p>
+            </div>`;
+
+        try {
+            const params = new URLSearchParams({
+                page: currentPage,
+                per_page: 9,
+                category: currentCategory
+            });
+
+            if (currentSearch) params.set('search', currentSearch);
+
+            const res = await fetch(`${API}/api/blog/posts?${params}`);
+            const data = await res.json();
+
+            totalPages = data.pages;
+
+            // Render categories
+            renderCategories(data.categories);
+
+            // Render posts
+            if (data.posts.length === 0) {
+                blogGrid.innerHTML = `
+                    <div class="empty-state" style="grid-column: 1/-1">
+                        <i class="fas fa-search"></i>
+                        <h3>لا توجد مقالات</h3>
+                        <p>جرب البحث بكلمات مختلفة أو اختر تصنيفاً آخر</p>
+                    </div>`;
+                pagination.innerHTML = '';
+                return;
+            }
+
+            blogGrid.innerHTML = data.posts.map((post, i) => createPostCard(post, i)).join('');
+
+            // Render pagination
+            renderPagination();
+
+            // Add click events
+            document.querySelectorAll('.blog-card').forEach(card => {
+                card.addEventListener('click', () => {
+                    const slug = card.dataset.slug;
+                    loadPost(slug);
+                });
+            });
+
+        } catch (err) {
+            console.error('Error loading posts:', err);
+            blogGrid.innerHTML = `
+                <div class="empty-state" style="grid-column: 1/-1">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <h3>حدث خطأ</h3>
+                    <p>تعذر تحميل المقالات. تأكد من تشغيل السيرفر.</p>
+                </div>`;
+        }
+    }
+
+    // ===== Create Post Card =====
+    function createPostCard(post, index) {
+        const tags = post.tags.slice(0, 3).map(t => `<span class="tag">${t}</span>`).join('');
+        const featured = post.is_featured ? '<span class="featured-badge"><i class="fas fa-star"></i> مميز</span>' : '';
+
+        return `
+        <article class="blog-card" data-slug="${post.slug}" style="animation-delay: ${index * 0.1}s">
+            <div class="card-header" style="background: ${post.gradient}">
+                <i class="${post.icon}"></i>
+                ${featured}
+            </div>
+            <div class="card-body">
+                <div class="card-meta">
+                    <span class="card-category">${post.category}</span>
+                    <span><i class="far fa-calendar"></i> ${post.date_formatted}</span>
+                </div>
+                <h3 class="card-title">${post.title}</h3>
+                <p class="card-excerpt">${post.excerpt}</p>
+                <div class="card-tags">${tags}</div>
+                <div class="card-footer">
+                    <div class="card-stats">
+                        <span><i class="far fa-eye"></i> ${post.views}</span>
+                        <span><i class="far fa-heart"></i> ${post.likes}</span>
+                        <span><i class="far fa-comment"></i> ${post.comments_count}</span>
+                        <span><i class="far fa-clock"></i> ${post.reading_time} د</span>
+                    </div>
+                    <span class="read-more">اقرأ المزيد ←</span>
+                </div>
+            </div>
+        </article>`;
+    }
+
+    // ===== Render Categories =====
+    function renderCategories(categories) {
+        const totalCount = categories.reduce((sum, c) => sum + c.count, 0);
+        let html = `<button class="cat-btn ${currentCategory === 'all' ? 'active' : ''}" data-category="all">الكل <span class="count">${totalCount}</span></button>`;
+
+        categories.forEach(cat => {
+            html += `<button class="cat-btn ${currentCategory === cat.name ? 'active' : ''}" data-category="${cat.name}">${cat.name} <span class="count">${cat.count}</span></button>`;
+        });
+
+        categoriesBar.innerHTML = html;
+
+        // Add click events
+        document.querySelectorAll('.cat-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                currentCategory = btn.dataset.category;
+                currentPage = 1;
+                loadPosts();
+            });
+        });
+    }
+
+    // ===== Render Pagination =====
+    function renderPagination() {
+        if (totalPages <= 1) {
+            pagination.innerHTML = '';
+            return;
+        }
+
+        let html = `<button ${currentPage <= 1 ? 'disabled' : ''} onclick="goToPage(${currentPage - 1})"><i class="fas fa-chevron-right"></i></button>`;
+
+        for (let i = 1; i <= totalPages; i++) {
+            if (i === 1 || i === totalPages || (i >= currentPage - 1 && i <= currentPage + 1)) {
+                html += `<button class="${i === currentPage ? 'active' : ''}" onclick="goToPage(${i})">${i}</button>`;
+            } else if (i === currentPage - 2 || i === currentPage + 2) {
+                html += `<button disabled>...</button>`;
+            }
+        }
+
+        html += `<button ${currentPage >= totalPages ? 'disabled' : ''} onclick="goToPage(${currentPage + 1})"><i class="fas fa-chevron-left"></i></button>`;
+
+        pagination.innerHTML = html;
+    }
+
+    function goToPage(page) {
+        currentPage = page;
+        loadPosts();
+        window.scrollTo({ top: 300, behavior: 'smooth' });
+    }
+
+    // ===== Search =====
+    searchBtn.addEventListener('click', () => {
+        currentSearch = searchInput.value.trim();
+        currentPage = 1;
+        loadPosts();
+    });
+
+    searchInput.addEventListener('keyup', (e) => {
+        if (e.key === 'Enter') {
+            currentSearch = searchInput.value.trim();
+            currentPage = 1;
+            loadPosts();
+        }
+    });
+
+    // ===== Load Single Post =====
+    async function loadPost(slug) {
+        blogListing.classList.add('hidden');
+        postView.classList.add('active');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        window.location.hash = `post/${slug}`;
+
+        postContent.innerHTML = `
+            <div class="loading">
+                <div class="spinner"></div>
+                <p>جاري تحميل المقالة...</p>
+            </div>`;
+
+        try {
+            const res = await fetch(`${API}/api/blog/posts/${slug}`);
+            const data = await res.json();
+            const post = data.post;
+            const comments = data.comments;
+            const related = data.related;
+
+            // Tags
+            const tagsHtml = post.tags.map(t =>
+                `<span class="tag" onclick="filterByTag('${t}')">#${t}</span>`
+            ).join('');
+
+            // Comments
+            const commentsHtml = comments.map(c => `
+                <div class="comment-item">
+                    <div class="comment-header">
+                        <span class="comment-author"><i class="fas fa-user-circle"></i> ${c.name}</span>
+                        <span class="comment-date">${c.time_ago}</span>
+                    </div>
+                    <p class="comment-text">${c.content}</p>
+                </div>
+            `).join('');
+
+            // Related
+            const relatedHtml = related.map(r => `
+                <div class="related-card" onclick="loadPost('${r.slug}')">
+                    <h4>${r.title}</h4>
+                    <div class="meta">
+                        <span><i class="far fa-calendar"></i> ${r.date_formatted}</span>
+                        &bull;
+                        <span><i class="far fa-clock"></i> ${r.reading_time} دقائق</span>
+                    </div>
+                </div>
+            `).join('');
+
+            postContent.innerHTML = `
+                <div class="post-header fade-in">
+                    <span class="post-category">${post.category}</span>
+                    <h1>${post.title}</h1>
+                    <div class="post-meta">
+                        <span><i class="far fa-calendar"></i> ${post.date_formatted}</span>
+                        <span><i class="far fa-clock"></i> ${post.reading_time} دقائق قراءة</span>
+                        <span><i class="far fa-eye"></i> ${post.views} مشاهدة</span>
+                        <span><i class="far fa-heart"></i> ${post.likes} إعجاب</span>
+                        <span><i class="far fa-comment"></i> ${comments.length} تعليق</span>
+                    </div>
+                </div>
+
+                <div class="post-content fade-in">
+                    ${post.content}
+                </div>
+
+                <div class="post-actions fade-in">
+                    <button class="like-btn" id="likeBtn" onclick="likePost(${post.id})">
+                        <i class="fas fa-heart"></i>
+                        <span id="likesCount">${post.likes}</span> إعجاب
+                    </button>
+                    <div class="share-btns">
+                        <button class="share-btn twitter" onclick="shareTwitter('${post.title}')">
+                            <i class="fab fa-twitter"></i>
+                        </button>
+                        <button class="share-btn facebook" onclick="shareFacebook()">
+                            <i class="fab fa-facebook-f"></i>
+                        </button>
+                        <button class="share-btn linkedin" onclick="shareLinkedin('${post.title}')">
+                            <i class="fab fa-linkedin-in"></i>
+                        </button>
+                        <button class="share-btn copy" onclick="copyLink()">
+                            <i class="fas fa-link"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="post-tags fade-in">
+                    ${tagsHtml}
+                </div>
+
+                <div class="comments-section fade-in">
+                    <h3><i class="fas fa-comments"></i> التعليقات <span class="count">(${comments.length})</span></h3>
+                    ${comments.length > 0 ? commentsHtml : '<p style="color: var(--gray); text-align: center; padding: 20px;">لا توجد تعليقات بعد. كن أول من يعلق!</p>'}
+                </div>
+
+                <div class="comment-form fade-in">
+                    <h3><i class="fas fa-pen"></i> أضف تعليقك</h3>
+                    <form onsubmit="submitComment(event, ${post.id})">
+                        <div class="form-row">
+                            <input type="text" id="commentName" placeholder="اسمك" required>
+                            <input type="email" id="commentEmail" placeholder="بريدك الإلكتروني" required>
+                        </div>
+                        <textarea id="commentContent" placeholder="اكتب تعليقك هنا..." required></textarea>
+                        <button type="submit" class="submit-comment">
+                            <i class="fas fa-paper-plane"></i> إرسال التعليق
+                        </button>
+                    </form>
+                </div>
+
+                ${related.length > 0 ? `
+                <div class="related-posts fade-in">
+                    <h3><i class="fas fa-newspaper"></i> مقالات ذات صلة</h3>
+                    <div class="related-grid">${relatedHtml}</div>
+                </div>` : ''}
+            `;
+
+        } catch (err) {
+            console.error('Error loading post:', err);
+            postContent.innerHTML = `
+                <div class="empty-state">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <h3>تعذر تحميل المقالة</h3>
+                    <p>تأكد من تشغيل السيرفر وأن الرابط صحيح.</p>
+                </div>`;
+        }
+    }
+
+    // ===== Back to Blog List =====
+    backBtn.addEventListener('click', () => {
+        postView.classList.remove('active');
+        blogListing.classList.remove('hidden');
+        window.location.hash = '';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    // ===== Like Post =====
+    async function likePost(id) {
+        const btn = document.getElementById('likeBtn');
+        try {
+            const res = await fetch(`${API}/api/blog/posts/${id}/like`, { method: 'POST' });
+            const data = await res.json();
+            document.getElementById('likesCount').textContent = data.likes;
+            btn.classList.add('liked');
+            showToast('شكراً لإعجابك! ❤️', 'success');
+        } catch (err) {
+            showToast('حدث خطأ', 'error');
+        }
+    }
+
+    // ===== Submit Comment =====
+    async function submitComment(e, postId) {
+        e.preventDefault();
+
+        const name = document.getElementById('commentName').value.trim();
+        const email = document.getElementById('commentEmail').value.trim();
+        const content = document.getElementById('commentContent').value.trim();
+
+        if (!name || !email || !content) {
+            showToast('يرجى ملء جميع الحقول', 'error');
+            return;
+        }
+
+        try {
+            const res = await fetch(`${API}/api/blog/posts/${postId}/comment`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name, email, content })
+            });
+
+            const data = await res.json();
+
+            if (res.ok) {
+                showToast('تم إضافة تعليقك بنجاح! ✅', 'success');
+                // Reload post to show new comment
+                const slug = window.location.hash.replace('#post/', '');
+                setTimeout(() => loadPost(slug), 500);
+            } else {
+                showToast(data.error || 'حدث خطأ', 'error');
+            }
+        } catch (err) {
+            showToast('حدث خطأ في الاتصال', 'error');
+        }
+    }
+
+    // ===== Filter by Tag =====
+    function filterByTag(tag) {
+        postView.classList.remove('active');
+        blogListing.classList.remove('hidden');
+        window.location.hash = '';
+        searchInput.value = tag;
+        currentSearch = tag;
+        currentPage = 1;
+        loadPosts();
+        window.scrollTo({ top: 300, behavior: 'smooth' });
+    }
+
+    // ===== Share Functions =====
+    function shareTwitter(title) {
+        window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(title)}&url=${encodeURIComponent(window.location.href)}`, '_blank');
+    }
+
+    function shareFacebook() {
+        window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(window.location.href)}`, '_blank');
+    }
+
+    function shareLinkedin(title) {
+        window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(window.location.href)}`, '_blank');
+    }
+
+    function copyLink() {
+        navigator.clipboard.writeText(window.location.href).then(() => {
+            showToast('تم نسخ الرابط! 📋', 'success');
+        });
+    }
+
+    // ===== Toast =====
+    function showToast(msg, type = 'success') {
+        const toast = document.getElementById('toast');
+        toast.textContent = msg;
+        toast.className = `toast ${type} show`;
+        setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+
+    // ===== Handle Hash Change =====
+    window.addEventListener('hashchange', () => {
+        const hash = window.location.hash;
+        if (hash && hash.startsWith('#post/')) {
+            const slug = hash.replace('#post/', '');
+            loadPost(slug);
+        } else if (!hash || hash === '#') {
+            postView.classList.remove('active');
+            blogListing.classList.remove('hidden');
+        }
+    });
+
+    </script>
+</body>
+</html>
